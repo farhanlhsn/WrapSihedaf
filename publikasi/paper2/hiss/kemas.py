@@ -42,7 +42,15 @@ def main(draf=False):
                      (P2 / "refs.bib", "refs.bib"), (P2 / "jurnal/refs_tambahan.bib", "refs_tambahan.bib")):
         isi = "\n".join(l for l in src.read_text().splitlines() if not l.lstrip().startswith("%"))   # tanpa catatan internal
         (OUT / dst).write_text(isi + "\n")
-    shutil.copy(P2 / "jurnal/ESM_1.csv", OUT / "ESM_1.csv")                # Online Resource 1 (CI alarm per pita detak)
+    # Online Resource 1 (CI alarm per pita detak). Springer meminta identitas artikel di setiap berkas suplemen.
+    judul = re.search(r"\\title\{(.+?)\}", tex, re.S).group(1).replace("\n", " ")
+    kepala = [f"# Online Resource 1 for: {judul}",
+              "# Journal: Health Information Science and Systems",
+              "# Author: Muhammad Farhan Al Hasan, School of Computing, Telkom University, Bandung, Indonesia; farhanlhsn@gmail.com",
+              "# Content: fraction of windows at each heart-rate band classified AF or AFL by P2 and D-1, with 95% bootstrap CIs over",
+              "#   subjects or records (2,000 resamples, seed 2026); values behind Table A1 (five bands) and Fig. 3 (band '>=120 (Fig. 3)'). AFPDB: presumed AF-free;",
+              "#   SVDB: no rhythm labels (excluded from cross-dataset counts)."]
+    (OUT / "ESM_1.csv").write_text("\n".join(kepala) + "\n" + (P2 / "jurnal/ESM_1.csv").read_text())
     assert "Online Resource 1" in tex
     # kompilasi di folder datar (bukti bahwa paket berdiri sendiri)
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main.tex"], ["bibtex", "main"],

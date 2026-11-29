@@ -373,7 +373,9 @@ def tulis_esm(D):
         w = csv.writer(f)
         w.writerow(["dataset", "heart_rate_band_bpm", "system", "non_af_windows", "units", "alarm_fraction", "ci95_low", "ci95_high"])
         for ds in URUT_B:
-            for band, x in D["b"]["data"][ds]["pita"].items():
+            pita = dict(D["b"]["data"][ds]["pita"])
+            pita[">=120 (Fig. 3)"] = D["b"]["data"][ds]["pita4"]["≥ 120"]                 # pita gabungan untuk Gambar 3
+            for band, x in pita.items():
                 for sis in ("P2", "D-1"):
                     if x.get("n_window") and sis in x:
                         w.writerow([nama.get(ds, ds), band.replace("–", "-").replace("≥ ", ">=").replace("< ", "<"), sis,

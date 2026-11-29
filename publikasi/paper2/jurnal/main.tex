@@ -121,9 +121,8 @@ no Chapman patient was scored by a model trained on that patient.
 
 AFDB metrics come from pooled out-of-fold predictions in $5\times5$ patient-level cross-validation (base-model predictions are patient-held-out, but
 the subsequent bias selection for P2 was not fully nested; see above), averaged over repeats. We therefore treat these
-out-of-fold AFDB results as descriptive. The two AFDB results our conclusions rely on do not depend on the bias: P0, which uses no
-bias, alarmed on \JpzeroAfdbHi\% of fast Normal windows and classified all flutter windows of record 08378 as AFL (recall
-\rPzero). For all other test sets, P0--P2 use their device \emph{packages},
+out-of-fold AFDB results as descriptive. Two key descriptive findings are also supported by the bias-free P0 model: frequent alarms on fast
+Normal windows (\JpzeroAfdbHi\%) and detection of all flutter windows in record 08378 (AFL recall \rPzero). For all other test sets, P0--P2 use their device \emph{packages},
 each a single model trained on all AFDB records, with one fixed bias vector for P2 selected on the pooled out-of-fold predictions.
 For the other configurations we average the window-level alarm indicators of the 25 fold models, each with the bias of its fold.
 Only P2 was run on the datasets of sections~\ref{sec:cross}--\ref{sec:gate}; the other configurations were tested on AFDB, the
@@ -361,8 +360,9 @@ rate fell to \exVsevenA\% with synthetic examples up to 130\,bpm (\dVsevenA{} pe
 less of the fast, regular flutter in record 08378: P2 alarmed on \alPtwo\% of its flutter windows (AFL recall \rPtwo), and the four variants
 on \alVsevenA, \alVsevenB, \alVeightA{} and \alVeightC\% (AFL recall \rVsevenA, \rVsevenB, \rVeightA{} and \rVeightC). The
 variant trained with all Chapman labels called \afVeightA\% of these windows AF and none AFL; the other variants called the windows
-they missed Normal. The synthetic 100--130\,bpm variant was not distinguishable from P2 in AFDB macro-F1 ($\Delta$=\mfdVsevenA,
-$P(\Delta{>}0)$=\mfpVsevenA), so this cost was invisible in the aggregate metric. Extending synthetic examples to 160\,bpm made the
+they missed Normal. In the descriptive AFDB comparison, the synthetic 100--130\,bpm variant differed from P2 in macro-F1 by
+only \mfdVsevenA{} ($P(\Delta{>}0)$=\mfpVsevenA) despite its fewer alarms on the flutter of record 08378, so the aggregate metric
+did not reveal this cost. Extending synthetic examples to 160\,bpm made the
 model label regular rhythms at 85--90\,bpm as AFL.
 
 \begin{figure}[t]
@@ -541,8 +541,9 @@ chosen with labelled device recordings that include exercise, sleep and noise.
 
 \section{Conclusion}
 The AFDB-trained reference classifier alarmed on fast, regular rhythm whether it was sinus tachycardia or flutter, in every
-dataset we tested, and AFDB contains too few fast Normal windows for aggregate metrics to show it. On AFDB, training with
-sinus-tachycardia examples, post-hoc rules and conformal abstention traded fewer exercise alarms for less detection of the fast, regular flutter of record 08378. A
+dataset we tested, and AFDB contains too few fast Normal windows for aggregate metrics to show it. In descriptive AFDB analyses,
+training with sinus-tachycardia examples reduced detection of the fast, regular flutter of record 08378, while the post-hoc
+rate-and-regularity rule and conformal abstention diverted AFL windows to review or abstention. A
 pretrained waveform gate with a 30-s episode rule removed most false alarms and kept episode sensitivity among quality-accepted episodes on locked
 external data,
 but it missed most fast, regular flutter and still alarmed on fast rhythm in Holter recordings, including those of healthy
