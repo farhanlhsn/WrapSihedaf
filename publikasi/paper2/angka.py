@@ -486,7 +486,7 @@ def tulis_tex(A):
         ("AFDB false alarms/h (30\\,s rule)", f"{epA[30]['p2']['palsu_per_jam']:.2f}", f"{epA[30]['d0']['palsu_per_jam']:.2f}"),
         (f"AFDB AFL windows ($n$={G['n_afl']['semua']:,}): alarm (\\%)", pc(G['afl_alarm']['p2']['semua'], 1),
          pc(G['afl_alarm']['d0']['semua'], 1)),
-        (f"\\quad 08378, 2:1 flutter ($n$={G['n_afl']['r08378']}): alarm (\\%)", pc(G['afl_alarm']['p2']['r08378'], 1),
+        (f"\\quad 08378, fast regular flutter ($n$={G['n_afl']['r08378']}): alarm (\\%)", pc(G['afl_alarm']['p2']['r08378'], 1),
          pc(G['afl_alarm']['d0']['r08378'], 1)),
         ("Icentia11k sensitivity (window)", n3(G["icentia_se"]["p2"]), n3(G["icentia_se"]["d0"])),
     ]
@@ -642,7 +642,7 @@ def gambar_tradeoff(A):
     ax.set_ylim(0, 138)
     ax.set_yticks(range(0, 101, 20))
     ax.set_xlabel("Alarm on exercise ECG ≥120 bpm (%, 95% CI)")
-    ax.set_ylabel("Alarm on 2:1 flutter, record 08378 (%)")
+    ax.set_ylabel("Alarm on fast, regular flutter, record 08378 (%)")
     ax.grid(color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     for s in ("top", "right"):

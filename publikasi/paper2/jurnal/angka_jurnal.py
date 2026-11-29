@@ -112,6 +112,12 @@ def makro(D):
     m["JicFa"], m["JicFaCI"] = f"{ic['H1']['titik_a']:.2f}", f"[{ic['ci']['palsu'][0]:.2f}, {ic['ci']['palsu'][1]:.2f}]"
     m["JicFaR"] = f"{ic['H1']['titik_b']:.2f}"
     m["JicPat"] = str(ic["data"]["Icentia"]["unit"])
+    jam_af, jam_no = ic["icentia"]["AF"]["S1 = D-1 + 30 s"]["jam"], ic["icentia"]["non-AF"]["S1 = D-1 + 30 s"]["jam"]
+    assert abs(jam_af + jam_no - ic["data"]["Icentia"]["jam"]) < 1e-6
+    m["JicJamAf"], m["JicJamNon"] = f"{jam_af:.0f}", f"{jam_no:.0f}"
+    # P0 (tanpa bias) di AFDB: tidak bergantung pada pemilihan bias yang tidak nested
+    a2 = json.loads((HERE.parent / "angka.json").read_text())
+    m["JpzeroAfdbHi"] = pc(a2["afdb120"]["p0"], 0)
     # biaya: bradikardia, derau
     sb = D["v169"]["P1"]["(SBR"]["laju"]
     m["JsbrSone"], m["JsbrSoneCI"] = f"{sb['nilai']:.2f}", f"[{sb['ci'][0]:.2f}, {sb['ci'][1]:.2f}]"
@@ -202,7 +208,7 @@ def d1_tambahan():
 # ── tabel episode (S1 vs R) ───────────────────────────────────────────
 PERAN = {"AFDB": "train/select", "Latihan fisik": "select", "LTAFDB": "locked", "MIT-BIH": "locked", "CPSC 2021": "locked",
          "NSRDB": "locked", "EDB": "locked", "SHDB-AF": "locked$^{a}$", "afpdb": "locked$^{a}$", "incartdb": "locked$^{a}$", "Icentia11k": "locked"}
-NAMA = {"Latihan fisik": "Exercise ECG", "Icentia11k": "Icentia11k$^{b}$", "afpdb": "AFPDB", "incartdb": "INCART"}
+NAMA = {"Latihan fisik": "Exercise ECG", "Icentia11k": "Icentia11k$^{b}$", "afpdb": "AFPDB$^{c}$", "incartdb": "INCART"}
 
 
 def tabel_episode(D):
@@ -301,7 +307,7 @@ URUT_B = ("Chapman", "Georgia", "PTB-XL", "CinC 2017", "Icentia11k", "LTAFDB", "
           "incartdb", "MIT-BIH", "svdb")
 TANPA_LABEL = ("svdb",)                                   # tidak ada anotasi ritme (1 dari 78 rekaman punya satu label non-AF)
 LABEL_B = {"Chapman": "Chapman", "Icentia11k": "Icentia11k", "afpdb": "AFPDB$^{a}$", "incartdb": "INCART", "svdb": "SVDB$^{b}$"}
-LABEL_G = {**LABEL_B, "afpdb": "AFPDB (AF-free by design)", "svdb": "SVDB (no rhythm labels)"}
+LABEL_G = {**LABEL_B, "afpdb": "AFPDB (presumed AF-free)", "svdb": "SVDB (no rhythm labels)"}
 
 
 def tabel_b(D):
@@ -343,7 +349,7 @@ def gambar_pita_lintas(D):
     ax.set_yticklabels([LABEL_G.get(d, d) for d in urut])
     ax.set_xlim(0, 100)
     ax.set_ylim(-0.6, len(urut) - 0.4)
-    ax.set_xlabel("Non-AF windows at $\\geq$120 bpm classified AF or AFL (%)")
+    ax.set_xlabel("Windows at $\\geq$120 bpm classified AF or AFL (%)")
     ax.grid(axis="x", color=A2.GRID, lw=0.5)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
@@ -361,7 +367,7 @@ def gambar_pita_lintas(D):
 def tulis_esm(D):
     """Online Resource 1: alarm per pita detak dengan CI bootstrap (b.json), satu baris per data × pita × sistem."""
     import csv
-    nama = {"Chapman": "Chapman-Shaoxing and Ningbo", "afpdb": "AFPDB (AF-free by design, no rhythm labels)",
+    nama = {"Chapman": "Chapman-Shaoxing and Ningbo", "afpdb": "AFPDB (presumed AF-free by design, no rhythm labels)",
             "incartdb": "INCART", "svdb": "SVDB (no rhythm labels)"}
     with open(HERE / "ESM_1.csv", "w", newline="") as f:
         w = csv.writer(f)
