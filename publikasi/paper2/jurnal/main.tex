@@ -36,7 +36,7 @@ multi-dataset stress test and the cost of mitigation}
 
 \begin{abstract}
 \noindent\textit{Objective.} RR-interval classifiers for atrial fibrillation (AF) and atrial flutter (AFL) suit low-power wearable
-devices, but they are usually developed on the MIT-BIH Atrial Fibrillation Database (AFDB), which contains almost no fast sinus
+devices, but are usually developed on the MIT-BIH Atrial Fibrillation Database (AFDB), which contains almost no fast sinus
 rhythm. We quantified how AFDB-trained classifiers behave on sinus tachycardia and what mitigation costs.
 \textit{Approach.} We trained \nCfgAfdb{} configurations of \nFam{} model families on AFDB (50\,Hz beat detector) and tested them with synthetic regular rhythms, physician-labelled clinical electrocardiograms (ECGs) and exercise ECG. The reference
 classifier was also tested on non-AF windows at $\geq$120\,bpm from \JnDataB{} public datasets and, in a pre-specified analysis, on
@@ -46,13 +46,12 @@ conformal abstention and a pretrained ECG waveform model used zero-shot as a two
 classifying synthetic regular rhythms as Normal between \thrMin{} and \thrMax\,bpm. The reference classifier alarmed on \chapPtwo\% of
 \chapNhi{} labelled sinus-tachycardia ECGs at $\geq$120\,bpm, on \JbPtwoMin--\JbPtwoMax\% of fast non-AF windows in every dataset,
 and on all \JnAflFast{} fast, regular flutter ECGs; it did not separate the two rhythms. Training variants lowered exercise alarms
-only to \exVeightC--\exVsevenB\% and alarms on 2:1 flutter to \alVarMin--\alVarMax\%. The waveform gate alarmed on \JaflFastDone\% of
-fast, regular flutter and on \JbHolterAllMin--\JbHolterAllMax\% of fast non-AF Holter windows. With the 30-s rule it detected AF
+only to \exVeightC--\exVsevenB\% and alarms on 2:1 flutter to \alVarMin--\alVarMax\%. The waveform gate alarmed on \JaflFastDone\% of the
+\JnAflFastPair{} fast flutter ECGs it could assess and on \JbHolterAllMin--\JbHolterAllMax\% of fast non-AF Holter windows. With the 30-s rule it detected AF
 episodes in 300 wearable-patch patients with sensitivity \JicSe{} and raised \JicFa{} false alarms per hour in 300 without AF
 (classifier: \JicSeR, \JicFaR); window sensitivity was lower on short non-Holter ECG.
 \textit{Significance.} Aggregate AFDB metrics hide this failure. RR-based AF/AFL evaluations should report a synthetic
-regular-rhythm threshold, alarm rates on labelled sinus tachycardia by heart-rate band, and flutter detection outside
-AFDB.
+regular-rhythm threshold, alarm rates on labelled sinus tachycardia, and flutter detection outside AFDB.
 \end{abstract}
 
 \noindent\textbf{Keywords:} atrial fibrillation, atrial flutter, sinus tachycardia, RR interval, wearable ECG, stress test,
@@ -222,7 +221,8 @@ required to diagnose clinical AF on an ECG tracing \citep{vangelder2024esc}; app
 choice. Windows rejected by the quality gate end a run. Reference episodes are runs of AF/AFL-labelled windows that passed the quality gate,
 so gate rejections can split them. A false alarm is an alarm episode that does not overlap a reference episode; false alarms are
 counted per hour of analysed recording, AF time included. Episode sensitivity is the fraction of reference episodes of at least
-30\,s that overlap an alarm. S1 denotes D-1 with
+30\,s that overlap an alarm; it is therefore conditional on the windows that passed the quality gate, and AF time in rejected
+segments is not counted. S1 denotes D-1 with
 the rule and R denotes P2 with the rule.
 
 \subsection{Flutter outside AFDB (locked analysis)}
@@ -245,7 +245,7 @@ resamples of subjects (or records or ECGs, when no subject identifier exists), s
 Paired differences use the same resamples for both systems; $P(\Delta{>}0)$ is the fraction of resamples with a positive
 difference. Alarm rates of the packages on Chapman sinus tachycardia (table~\ref{tab:main}) use Wilson intervals. Where every unit alarmed,
 the bootstrap interval is degenerate and we give the exact one-sided 97.5\% Clopper--Pearson lower bound instead. For AFDB macro-F1,
-the mean F1 over the three classes, we use the paired patient bootstrap of the companion protocol \citep{anon_paper1j}.
+the mean F1 over the three classes, we use the same paired bootstrap with AFDB patients as units.
 
 \section{Results}
 \subsection{AFDB contains almost no fast Normal rhythm}
@@ -420,7 +420,7 @@ hour (D-0 with the rule: \gateExFaRule) against \JexFaR{} for R.
 \begin{table}[t]
 \centering
 \caption{Episode-level comparison of S1 (gate D-1 + 30-s rule) and R (P2 + 30-s rule). Se: fraction of reference AF/AFL episodes
-$\geq$30\,s detected (shown as detected/total when there were fewer than ten); false alarms per hour of analysed recording, AF time
+$\geq$30\,s detected among windows that passed the quality gate (shown as detected/total when there were fewer than ten); false alarms per hour of analysed recording, AF time
 included. Role as in table~\ref{tab:data}: train/select = not independent for D-1 (AFDB values for P2 are out-of-fold).
 Icentia11k: sensitivity from 300 patients with AF (other segments of whom were in the threshold-selection subset), false alarms
 from 300 patients without AF never used before.}
@@ -436,6 +436,10 @@ Dataset & Role & Hours & $\geq$30\,s & S1 & R & S1 & R \\
 \tabelEpisode
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$Secondary analysis: the primary rule of that locked plan (a 45-s duration) failed;
+the 30-s rule was its pre-specified secondary comparison.
 \end{table}
 
 The costs were consistent. At window level, D-1's AF/AFL sensitivity was similar to or higher than P2's in Holter data (CPSC 2021
@@ -521,8 +525,9 @@ recordings.
 
 \section*{Data availability statement}
 All datasets are publicly available from PhysioNet, Zenodo and the original publishers under their licences; Icentia11k
-(CC BY-NC-SA) was used for evaluation only. Code to reproduce all tables and figures from cached predictions, and the hashed analysis
-plans, will be released upon acceptance.
+(CC BY-NC-SA) was used for evaluation only. The code for model training and inference (with all model configurations and
+hyperparameters), the 50\,Hz beat detector and quality gate, the patient fold assignments, the analysis scripts that generate
+every table and figure from cached predictions, and the hashed analysis plans will be released upon acceptance.
 
 \section*{Declaration of generative AI use}
 [To be completed by the authors before submission; see the submission notes.]

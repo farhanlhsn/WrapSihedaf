@@ -186,7 +186,7 @@ def d1_tambahan():
 
 # ── tabel episode (S1 vs R) ───────────────────────────────────────────
 PERAN = {"AFDB": "train/select", "Latihan fisik": "select", "LTAFDB": "locked", "MIT-BIH": "locked", "CPSC 2021": "locked",
-         "NSRDB": "locked", "EDB": "locked", "SHDB-AF": "locked", "afpdb": "locked", "incartdb": "locked", "Icentia11k": "locked"}
+         "NSRDB": "locked", "EDB": "locked", "SHDB-AF": "locked$^{a}$", "afpdb": "locked$^{a}$", "incartdb": "locked$^{a}$", "Icentia11k": "locked"}
 NAMA = {"Latihan fisik": "Exercise ECG", "Icentia11k": "Icentia11k (600 patients)", "afpdb": "AFPDB", "incartdb": "INCART"}
 
 

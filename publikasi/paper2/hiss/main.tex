@@ -42,7 +42,7 @@ multi-dataset stress test and the cost of mitigation}
 
 \begin{abstract}
 \noindent\textbf{Purpose} RR-interval classifiers for atrial fibrillation (AF) and atrial flutter (AFL) suit low-power wearables,
-but they are usually developed on the MIT-BIH Atrial Fibrillation Database (AFDB), which contains almost no fast sinus rhythm. We
+but are usually developed on the MIT-BIH Atrial Fibrillation Database (AFDB), which contains almost no fast sinus rhythm. We
 quantified how AFDB-trained classifiers behave on sinus tachycardia and what mitigation costs.
 
 \noindent\textbf{Methods} We trained \nCfgAfdb{} configurations of \nFam{} model families on AFDB and tested them with synthetic regular
@@ -55,7 +55,7 @@ model used zero-shot as a two-class gate, alone or with a 30-s episode rule.
 synthetic regular rhythms Normal between \thrMin{} and \thrMax\,bpm. The reference classifier alarmed on \chapPtwo\% of \chapNhi{}
 labelled sinus-tachycardia ECGs at $\geq$120\,bpm, on \JbPtwoMin--\JbPtwoMax\% of fast non-AF windows in every dataset, and on all
 \JnAflFast{} fast flutter ECGs. Training variants lowered exercise alarms only to \exVeightC--\exVsevenB\%. The gate alarmed on
-\JaflFastDone\% of fast flutter; with the 30-s rule it detected AF episodes in wearable recordings with sensitivity \JicSe{} and
+\JaflFastDone\% of the \JnAflFastPair{} fast flutter ECGs it could assess; with the 30-s rule it detected wearable AF episodes with sensitivity \JicSe{} and
 \JicFa{} false alarms per hour (classifier: \JicSeR, \JicFaR).
 
 \noindent\textbf{Conclusion} Aggregate AFDB metrics hide this failure. Evaluations should report a synthetic regular-rhythm
@@ -129,6 +129,7 @@ AFDB metrics come from pooled out-of-fold predictions in $5\times5$ patient-leve
 models that never saw that patient), averaged over repeats. For all other test sets, P0--P2 use their device \emph{packages},
 each a single model trained on all AFDB records, with one fixed bias vector for P2 selected on the pooled out-of-fold predictions.
 For the other configurations we average the window-level alarm indicators of the 25 fold models, each with the bias of its fold.
+Full model configurations and training hyperparameters are provided with the code (see Code availability).
 Only P2 was run on the datasets of sections~\ref{sec:cross}--\ref{sec:gate}; the other configurations were tested on AFDB, the
 synthetic sweep, exercise ECG and (P0, P1) Chapman. Throughout, heart rate is 60{,}000 divided by the mean RR interval (ms) of a
 window and CV is the population standard deviation of the RR intervals divided by their mean.
@@ -232,7 +233,8 @@ required to diagnose clinical AF on an ECG tracing \citep{vangelder2024esc}; app
 choice. Windows rejected by the quality gate end a run. Reference episodes are runs of AF/AFL-labelled windows that passed the quality gate,
 so gate rejections can split them. A false alarm is an alarm episode that does not overlap a reference episode; false alarms are
 counted per hour of analysed recording, AF time included. Episode sensitivity is the fraction of reference episodes of at least
-30\,s that overlap an alarm. S1 denotes D-1 with
+30\,s that overlap an alarm; it is therefore conditional on the windows that passed the quality gate, and AF time in rejected
+segments is not counted. S1 denotes D-1 with
 the rule and R denotes P2 with the rule.
 
 \subsection{Flutter outside AFDB (locked analysis)}
@@ -255,7 +257,7 @@ resamples of subjects (or records or ECGs, when no subject identifier exists), s
 Paired differences use the same resamples for both systems; $P(\Delta{>}0)$ is the fraction of resamples with a positive
 difference. Alarm rates of the packages on Chapman sinus tachycardia (table~\ref{tab:main}) use Wilson intervals. Where every unit alarmed,
 the bootstrap interval is degenerate and we give the exact one-sided 97.5\% Clopper--Pearson lower bound instead. For AFDB macro-F1,
-the mean F1 over the three classes, we use the paired patient bootstrap of the companion conference paper.
+the mean F1 over the three classes, we use the same paired bootstrap with AFDB patients as units.
 
 \subsection{Use of generative AI tools}
 During this work the author used Claude (Anthropic), through the Claude Code tool, to write and run the analysis code, to search
@@ -438,7 +440,7 @@ hour (D-0 with the rule: \gateExFaRule) against \JexFaR{} for R.
 \begin{table}[t]
 \centering
 \caption{Episode-level comparison of S1 (gate D-1 + 30-s rule) and R (P2 + 30-s rule). Se: fraction of reference AF/AFL episodes
-$\geq$30\,s detected (shown as detected/total when there were fewer than ten); false alarms per hour of analysed recording, AF time
+$\geq$30\,s detected among windows that passed the quality gate (shown as detected/total when there were fewer than ten); false alarms per hour of analysed recording, AF time
 included. Role as in table~\ref{tab:data}: train/select = not independent for D-1 (AFDB values for P2 are out-of-fold).
 Icentia11k: sensitivity from 300 patients with AF (other segments of whom were in the threshold-selection subset), false alarms
 from 300 patients without AF never used before.}
@@ -454,6 +456,10 @@ Dataset & Role & Hours & $\geq$30\,s & S1 & R & S1 & R \\
 \tabelEpisode
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$Secondary analysis: the primary rule of that locked plan (a 45-s duration) failed;
+the 30-s rule was its pre-specified secondary comparison.
 \end{table}
 
 The costs were consistent. At window level, D-1's AF/AFL sensitivity was similar to or higher than P2's in Holter data (CPSC 2021
@@ -550,8 +556,9 @@ required for this analysis of publicly available, de-identified data.
 \paragraph{Consent to participate and to publish} Not applicable.
 \paragraph{Data availability} All datasets are publicly available from PhysioNet, Zenodo and the original publishers under their
 licences (table~\ref{tab:data}); Icentia11k (CC BY-NC-SA) was used for evaluation only.
-\paragraph{Code availability} Code to reproduce all tables and figures from cached predictions, and the hashed analysis plans,
-are available from the corresponding author on reasonable request.
+\paragraph{Code availability} The code for model training and inference (with all model configurations and hyperparameters),
+the 50\,Hz beat detector and quality gate, the patient fold assignments, the analysis scripts that generate every table and
+figure from cached predictions, and the hashed analysis plans are available from the corresponding author on reasonable request.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs,refs_tambahan}
