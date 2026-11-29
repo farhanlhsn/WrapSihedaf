@@ -19,6 +19,8 @@ Ditambah demo bahwa StratifiedGroupKFold(shuffle=True) dengan 23 pasien hampir t
 Jalankan dari root repo:
   python publikasi/dekomposisi_v1.py latih     # ±25 menit GPU; hasil per ulangan di cache, bisa dilanjutkan
   python publikasi/dekomposisi_v1.py hitung    # metrik + bootstrap pasien → cache/publikasi/dekomposisi_v1/ringkasan.json
+  python publikasi/dekomposisi_v1.py auroc     # AUROC per kelas + bootstrap pasien → cache/publikasi/dekomposisi_v1/auroc.json
+  python publikasi/dekomposisi_v1.py cocok     # langkah H–J pada window berpasangan → cache/publikasi/dekomposisi_v1/cocok.json
 """
 import json
 import sys
@@ -283,5 +285,204 @@ def cetak(ring):
     print("Demo partisi:", json.dumps(ring["demo_partisi"], ensure_ascii=False))
 
 
+def _auc_boot(score, pos, pidx, w, W):
+    """AUROC berbobot untuk titik (baris 0, semua pasien bobot 1) dan setiap sampel bootstrap pasien W (B, P).
+    Ties ditangani per nilai skor unik (setengah bobot), sama dengan sklearn.roc_auc_score."""
+    u, g = np.unique(score, return_inverse=True)
+    G, P = len(u), W.shape[1]
+    Wall = np.vstack([np.ones((1, P)), W])
+    out = np.empty(len(Wall))
+    for lo in range(0, len(Wall), 250):
+        Wb = Wall[lo:lo + 250]
+        ww = Wb[:, pidx] * w[None, :]
+        wp = np.stack([np.bincount(g[pos], weights=ww[j, pos], minlength=G) for j in range(len(Wb))])
+        wn = np.stack([np.bincount(g[~pos], weights=ww[j, ~pos], minlength=G) for j in range(len(Wb))])
+        cn = np.cumsum(wn, 1) - wn
+        out[lo:lo + len(Wb)] = (wp * (cn + 0.5 * wn)).sum(1) / (wp.sum(1) * wn.sum(1))
+    return out
+
+
+def auroc():
+    """AUROC one-vs-rest per kelas untuk langkah E–J (di naskah D–I) dengan 25 model fold yang sama, rata-rata ulangan,
+    CI 95% dari resample pasien yang sama dengan hitung(), dan Δ berpasangan terhadap langkah sebelumnya.
+    Ditambahkan 16 November 2026 untuk paper 1 → cache/publikasi/dekomposisi_v1/auroc.json (±10 menit CPU)."""
+    from sklearn.metrics import roc_auc_score
+    S = muat_set()
+    det = S["det"]
+    patients = np.unique(det["rec"])
+    W = cv.bootstrap_weights(cv.patient_strata(det["y"], det["rec"], patients), N_BOOT, seed=evl.SEED)
+    oofs = [np.load(OUT / f"oof_r{r}.npz") for r in range(N_REPEATS)]
+    lab = S["lab"]
+    keep_afl = jarangkan(lab["t"], lab["rec"], lab["y"])
+    w_afib = np.where(lab["y"] == 1, 2.0, 1.0)
+    langkah = {"E": ("lab", None, None), "F": ("lab", keep_afl, None), "G": ("lab", keep_afl, w_afib),
+               "H": ("ann", None, None), "I": ("det", None, None), "J": ("fe", None, None)}
+    kelas = ("Normal", "AF", "AFL")
+    arr = {}
+    for k, (name, mask, w) in langkah.items():
+        d = S[name]
+        m = np.ones(len(d["y"]), bool) if mask is None else mask
+        y, rec = d["y"][m], d["rec"][m]
+        pidx = np.searchsorted(patients, rec)
+        assert (patients[pidx] == rec).all()
+        ww = np.ones(m.sum()) if w is None else w[m]
+        a = np.zeros((N_REPEATS, 3, N_BOOT + 1))
+        for r, o in enumerate(oofs):
+            p = o[name][m].astype(np.float64)
+            for c in range(3):
+                a[r, c] = _auc_boot(p[:, c], y == c, pidx, ww, W)
+                ref = roc_auc_score(y == c, p[:, c], sample_weight=None if w is None else ww)
+                assert abs(a[r, c, 0] - ref) < 1e-9, (k, r, c, a[r, c, 0], ref)
+        arr[k] = a.mean(0)
+        print(k, "AUROC", np.round(arr[k][:, 0], 4), flush=True)
+    ci = lambda x: [float(x[0]), *map(float, np.percentile(x[1:], [2.5, 97.5]))]  # noqa: E731
+    hasil, keys = {}, list(langkah)
+    for i, k in enumerate(keys):
+        a = arr[k]
+        row = {nm: ci(a[c]) for c, nm in enumerate(kelas)}
+        row["macro"] = ci(a.mean(0))
+        if i:
+            b = arr[keys[i - 1]]
+            for c, nm in enumerate(kelas):
+                row[f"d_{nm}"] = ci(a[c] - b[c])
+            row["d_macro"] = ci(a.mean(0) - b.mean(0))
+        hasil[k] = row
+    (OUT / "auroc.json").write_text(json.dumps({"langkah": hasil, "n_boot": N_BOOT, "n_ulangan": N_REPEATS},
+                                               indent=1, ensure_ascii=False))
+
+
+# ── Tahap 4: front-end pada window yang berpasangan ─────────────────────
+def t_frontend(fe):
+    """Waktu mulai (detik) tiap window `old_frontend.npz`, yang tidak disimpan di cache. Direkonstruksi dari aturan
+    eval_versi_lama.build_old_frontend: kisi 5 s dari awal rekaman, window harus di dalam satu segmen N/AFIB/AFL, dan tidak
+    ada window yang gagal. Dicek per rekaman: jumlah window dan urutan label harus sama dengan isi cache."""
+    sys.path.insert(0, str(ROOT / "v12_shdb_atrium"))
+    import atrium                                          # pembaca .hea/.atr tanpa wfdb (dibuktikan sama di v12)
+    from fractions import Fraction
+    hc = evl.hrv_core
+    assert int(fe["n_fail"].sum()) == 0, "ada window gagal: urutan window tidak bisa direkonstruksi"
+    W, STRIDE = int(hc.WINDOW_SEC * hc.FS_DEVICE), int(5 * hc.FS_DEVICE)
+    rec_all, t = fe["records"].astype(str), np.full(len(fe["y"]), np.nan)
+    for rec, n_tot in zip(fe["rec_list"].astype(str), fe["n_total"]):
+        fs, n_samp, _, _ = atrium.baca_hea(ROOT / "data/afdb" / rec)
+        samp, _, aux = atrium.baca_atr(ROOT / "data/afdb" / rec)
+        seg = [(s * hc.FS_DEVICE / fs, evl.LABEL_MAP.get(a.strip("\x00").strip(), -1))
+               for s, a in zip(samp, aux) if a.strip("\x00").strip().startswith("(")]
+        fr = Fraction(int(round(hc.FS_DEVICE)), int(round(fs))).limit_denominator(1000)
+        n50 = -(-n_samp * fr.numerator // fr.denominator)             # panjang keluaran resample_poly
+        starts, labs = np.array([s for s, _ in seg] + [n50]), np.array([l for _, l in seg])
+        ts, ys = [], []
+        for s in range(0, n50 - W + 1, STRIDE):
+            i = np.searchsorted(starts, s, side="right") - 1
+            if i < 0 or labs[i] < 0 or starts[i + 1] < s + W:
+                continue
+            ts.append(s / hc.FS_DEVICE)
+            ys.append(labs[i])
+        m = rec_all == rec
+        assert len(ts) == n_tot == m.sum() and np.array_equal(ys, fe["y"][m]), f"rekonstruksi {rec} tidak cocok dengan cache"
+        t[m] = ts
+    assert not np.isnan(t).any()
+    return t
+
+
+def pasangkan(a, b, tol):
+    """Pasangan satu-satu window a dan b dengan rekaman dan label sama dan selisih waktu mulai ≤ tol detik. Window sah di
+    tiap set berjarak ≥ 5 s per rekaman, jadi untuk tol < 2,5 s pasangannya unik (di-assert). Return indeks (ia, ib)."""
+    assert tol < 2.5
+    ia, ib = [], []
+    for rec in np.unique(a["rec"]):
+        ja, jb = np.flatnonzero(a["rec"] == rec), np.flatnonzero(b["rec"] == rec)
+        if not len(jb):
+            continue
+        jb = jb[np.argsort(b["t"][jb], kind="stable")]
+        tb = b["t"][jb]
+        assert np.all(np.diff(tb) >= 5 - 1e-6) and np.all(np.diff(np.sort(a["t"][ja])) >= 5 - 1e-6), rec
+        p = np.clip(np.searchsorted(tb, a["t"][ja]), 1, len(tb) - 1) if len(tb) > 1 else np.zeros(len(ja), int)
+        kiri = np.clip(p - 1, 0, None)
+        dekat = np.where(np.abs(tb[kiri] - a["t"][ja]) <= np.abs(tb[p] - a["t"][ja]), kiri, p)
+        ok = (np.abs(tb[dekat] - a["t"][ja]) <= tol + 1e-6) & (b["y"][jb[dekat]] == a["y"][ja])
+        ia.append(ja[ok])
+        ib.append(jb[dekat[ok]])
+    ia, ib = np.concatenate(ia), np.concatenate(ib)
+    assert len(np.unique(ia)) == len(ia) and len(np.unique(ib)) == len(ib)
+    return ia, ib
+
+
+def cocok():
+    """Uji sensitivitas langkah H–J (naskah G–I): front-end dibandingkan pada window yang berpasangan, supaya selisihnya tidak
+    tercampur perbedaan window yang diloloskan tiap ekstraksi. Ekstraktor v2 maju 1 s setelah window yang ditolak, sehingga
+    kisi 5 s set anotasi dan detektor bergeser satu terhadap yang lain; front-end lama memakai kisi tetap. Dua aturan pasangan:
+    waktu mulai sama persis (tol 0) dan selisih ≤ 2 s (tumpang tindih ≥ 80%). Model fold dan resample pasien sama dengan
+    hitung(). Ditambahkan 16 November 2026 (review eksternal) → cache/publikasi/dekomposisi_v1/cocok.json."""
+    S = muat_set()
+    ann, det, fe = S["ann"], S["det"], S["fe"]
+    ann["t"] = np.load(ROOT / "cache/dataset_v2_annotation.npz")["t_start"].astype(np.float64)
+    det["t"] = np.load(ROOT / "cache/dataset_v2_detector.npz")["t_start"].astype(np.float64)
+    fe["t"] = t_frontend(np.load(VL / "old_frontend.npz"))
+    patients = np.unique(det["rec"])
+    W = cv.bootstrap_weights(cv.patient_strata(det["y"], det["rec"], patients), N_BOOT, seed=evl.SEED)
+    oofs = [np.load(OUT / f"oof_r{r}.npz") for r in range(N_REPEATS)]
+    ring = json.loads((OUT / "ringkasan.json").read_text())["langkah"]
+    mets = ("Macro-F1", "AFL P", "AFL R")
+    huruf = {"ann": "H", "det": "I", "fe": "J"}
+
+    def nilai(name, idx):
+        d = S[name]
+        c = np.stack([cms_berbobot(d["y"][idx], o[name].argmax(1)[idx], d["rec"][idx], patients, np.ones(len(idx)))
+                      for o in oofs])
+        return {m: v.mean() for m, v in cv.point_metrics(c).items()}, cv.boot_metrics(c, W)
+
+    def baris(pt, bt):
+        return {m: [float(pt[m]), *map(float, np.percentile(bt[m], [2.5, 97.5]))] for m in mets}
+
+    def pasien(name, idx):
+        d = S[name]
+        return {"n_pasien": int(len(np.unique(d["rec"][idx]))),
+                "n_pasien_afl": int(len(np.unique(d["rec"][idx][d["y"][idx] == 2])))}
+
+    def selisih(a, b):
+        dd = b[1]["Macro-F1"] - a[1]["Macro-F1"]
+        return [float(b[0]["Macro-F1"] - a[0]["Macro-F1"]), *map(float, np.percentile(dd, [2.5, 97.5])), float(np.mean(dd > 0))]
+
+    penuh = {k: nilai(k, np.arange(len(S[k]["y"]))) for k in huruf}
+    for k, h in huruf.items():                                 # konsisten dengan hitung()
+        assert abs(penuh[k][0]["Macro-F1"] - ring[h]["Macro-F1"][0]) < 1e-12, k
+    hasil = {"n_boot": N_BOOT, "jumlah": {k: len(S[k]["y"]) for k in huruf},
+             "penuh": {"I-H": selisih(penuh["ann"], penuh["det"]), "J-I": selisih(penuh["det"], penuh["fe"])}, "tol": {}}
+    assert abs(hasil["penuh"]["I-H"][0] - ring["I"]["Δ Macro-F1"][0]) < 1e-12
+    assert abs(hasil["penuh"]["J-I"][0] - ring["J"]["Δ Macro-F1"][0]) < 1e-12
+    for tol in (0.0, 2.0):
+        out = {}
+        for a, b in (("ann", "det"), ("det", "fe")):
+            ia, ib = pasangkan(S[a], S[b], tol)
+            va, vb = nilai(a, ia), nilai(b, ib)
+            out[huruf[a] + huruf[b]] = {
+                "n": int(len(ia)), "kelas": np.bincount(S[a]["y"][ia], minlength=3).tolist(), **pasien(a, ia),
+                "cakupan": [len(ia) / len(S[a]["y"]), len(ib) / len(S[b]["y"])],
+                huruf[a]: baris(*va), huruf[b]: baris(*vb), "Δ Macro-F1": selisih(va, vb)}
+        # window detektor yang punya pasangan di kedua set lain: rantai H → I → J pada window yang sama
+        i_a, i_d1 = pasangkan(ann, det, tol)
+        i_d2, i_f = pasangkan(det, fe, tol)
+        sama, p1, p2 = np.intersect1d(i_d1, i_d2, return_indices=True)
+        v = {"ann": nilai("ann", i_a[p1]), "det": nilai("det", sama), "fe": nilai("fe", i_f[p2])}
+        out["HIJ"] = {"n": int(len(sama)), "kelas": np.bincount(det["y"][sama], minlength=3).tolist(),
+                      **pasien("det", sama),
+                      "cakupan": {k: len(sama) / len(S[k]["y"]) for k in huruf},
+                      **{huruf[k]: baris(*v[k]) for k in huruf},
+                      "Δ I-H": selisih(v["ann"], v["det"]), "Δ J-I": selisih(v["det"], v["fe"])}
+        hasil["tol"][f"{tol:g}"] = out
+        for k, r in out.items():
+            print(f"tol {tol:g} s | {k}: n = {r['n']:,}, kelas {r['kelas']}, pasien {r['n_pasien']} (AFL {r['n_pasien_afl']}), "
+                  f"cakupan {r['cakupan']}", flush=True)
+            for kk in ("Δ Macro-F1", "Δ I-H", "Δ J-I"):
+                if kk in r:
+                    d = r[kk]
+                    print(f"    {kk}: {d[0]:+.4f} [{d[1]:+.4f}; {d[2]:+.4f}] (P = {d[3]:.3f})", flush=True)
+            print("    " + " | ".join(f"{h} {r[h]['Macro-F1'][0]:.4f} (AFL P {r[h]['AFL P'][0]:.3f}, R {r[h]['AFL R'][0]:.3f})"
+                                      for h in "HIJ" if h in r), flush=True)
+    print("penuh:", json.dumps(hasil["penuh"]), flush=True)
+    (OUT / "cocok.json").write_text(json.dumps(hasil, indent=1, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    {"latih": latih, "hitung": hitung}[sys.argv[1]]()
+    {"latih": latih, "hitung": hitung, "auroc": auroc, "cocok": cocok}[sys.argv[1]]()
