@@ -45,6 +45,7 @@ beserta laporannya.
 | [v16.8_gerbang_kualitas](v16.8_gerbang_kualitas/) | Pra-registrasi: gerbang kualitas sinyal (median korelasi detak ke templat QRS, v3.4) untuk S1; ambang dipilih di nstdb/LTAFDB/MIT-BIH, divalidasi di afpdb + derau otot/elektroda nstdb dan Icentia11k | **Gagal**: derau otot 6 dB 1,36 → 1,34 alarm palsu/jam (target ≤ 1,0); hanya derau elektroda (jenis derau tahap A) yang turun (0 dB: 6,05 → 3,11). Biaya di Icentia kecil (Se 0,940 → 0,931). S1 tetap sistem terbaik | [PDF](v16.8_gerbang_kualitas/laporan/laporan_v16_8_gerbang_kualitas.pdf) |
 | [v16.9_sinus_bradikardia](v16.9_sinus_bradikardia/) | Pra-registrasi, evaluasi dari cache: S1 pada sinus bradikardia berlabel (LTAFDB) dan pada window non-AF berdetak lambat di 10 dataset | **Kelemahan nyata tetapi sempit**: saat sinus bradikardia S1 8,89 alarm palsu/jam (v3.1 + 30 s: 0,48), 90% dari 3 dari 25 subjek; detak lambat juga menaikkan alarm S1 di EDB dan Icentia11k (pola U, < 50 bpm > 1/jam di 8 dari 10 dataset). Aturan detak tidak bisa: 11–16% window AF berdetak < 60 bpm. S1 tetap sistem terbaik | [PDF](v16.9_sinus_bradikardia/laporan/laporan_v16_9_sinus_bradikardia.pdf) |
 | [v17_fusi_wearable](v17_fusi_wearable/) | Pra-registrasi: fusi 3 parameter (d1 ECGFounder + log-odds AF v3.1) dilatih di **CinC 2017** (CC BY 3.0), diuji di **Icentia11k** (wearable, hanya evaluasi), dijaga di Holter dan sinus takikardia asli | **Tidak menggantikan D-1**: sensitivitas Icentia 0,921 vs D-1 0,843 (Macro-F1 0,913 vs 0,870), tetapi alarm sinus takikardia asli 57% (batas 10%) dan lebih buruk dari D-1 di CPSC 2021 dan MIT-BIH. Titik kerja harus dipilih dari data perangkat | [PDF](v17_fusi_wearable/laporan/laporan_v17_fusi_wearable.pdf) |
+| [v18_bias_nested](v18_bias_nested/) | Pra-registrasi, revisi paper 2: bias P2 dipilih **nested sepenuhnya** (50 model pasangan fold; bias fold k hanya dari model yang tidak pernah melihat pasien fold k), dibanding bias cross-fit v3 | **Tidak berpengaruh**: ΔMacro-F1 −0,002 (−0,007 s.d. 0,011); alarm Normal ≥ 120 bpm 95,2% → 93,6%; flutter 08378 tetap 100% dialarmkan. 2/25 bias AFL nested di batas grid −7 | README (tanpa PDF) |
 
 \*Rata-rata out-of-fold, pasien uji tidak pernah ikut dilatih. Ini bukan uji pada perangkat asli.
 
@@ -140,6 +141,7 @@ v16.7_konfirmasi_wearable/ uji konfirmasi S1 di Icentia11k (wearable) + uji dera
 v16.8_gerbang_kualitas/   gerbang kualitas sinyal (SQI templat QRS) untuk S1, gagal (pra-registrasi) + laporan/
 v16.9_sinus_bradikardia/  sinus bradikardia dan detak lambat pada S1, evaluasi dari cache (pra-registrasi) + laporan/
 v17_fusi_wearable/        fusi ECGFounder + RR dilatih di CinC 2017, uji wearable Icentia (pra-registrasi) + laporan/
+v18_bias_nested/          bias P2 nested sepenuhnya, 50 model pasangan fold (pra-registrasi, revisi paper 2)
 ```
 
 Setiap folder versi berisi `README.md` (apa, hasil, cara menjalankan) dan `laporan/`

@@ -130,12 +130,16 @@ output dengan bentuk, protokol, dan kualitas yang sama. Ringkasan proyek & cara 
   v3.1] dilatih di CinC 2017 (CC BY 3.0; Icentia CC BY-NC-SA hanya untuk evaluasi). Sensitivitas Icentia naik 0,843 → 0,921, tetapi alarm
   sinus takikardia asli 57% dan Holter lebih buruk dari D-1 → **tidak menggantikan D-1**. Titik kerja wearable vs aktivitas hanya bisa
   dipilih dari data perangkat. Data latih untuk produk harus berlisensi komersial (cek lisensi sebelum melatih).
+- **v18_bias_nested**: `v18_bias_nested/README.md` + `RANCANGAN.md` (dikunci) — revisi paper 2: bias P2 dipilih nested sepenuhnya
+  (model pasangan fold {j, k}, seed `2026 + 100·r + 10·j + k`, bias fold k dari prediksi fold j ≠ k). Uji paritas training identik
+  (Δp = 0). Hasil: kebocoran bias cross-fit v3 tidak mengubah angka AFDB (ΔMacro-F1 −0,002). Analisis revisi R1–R4 (evaluasi saja)
+  ada di `publikasi/paper2/revisi/`.
 - **v1_lama**: `v1_lama/README.md` — arsip beku, hanya path yang disesuaikan.
 
 ### Invariant global
 
 - Folder versi yang sudah selesai **tidak diubah logikanya**. Penyesuaian path dan dokumentasi boleh.
-  - Eksperimen atau training baru → `vN_<nama_singkat>/` (N berikutnya, sekarang v18).
+  - Eksperimen atau training baru → `vN_<nama_singkat>/` (N berikutnya, sekarang v19).
   - Tindak lanjut tanpa eksperimen baru (kalibrasi, pengemasan, perbaikan) → versi minor `vN.M_<nama>/` (contoh: v3.1).
 - Notebook dijalankan dengan **folder versinya sebagai cwd**. Data lewat `../data/afdb`, cache lewat `../cache`.
   Jangan menulis keluaran ke root repo.
