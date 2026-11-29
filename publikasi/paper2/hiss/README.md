@@ -44,3 +44,11 @@ Naskah ini turunan dari versi PMEA (`../jurnal/main.tex`); isi ilmiahnya sama. Y
 
 Analisis tambahan yang diminta review internal (batas detak, keterpisahan RR, detektor RR independen) dan deposit rancangan dengan cap
 waktu publik. Ini disiapkan untuk tahap revisi. Batasannya sudah ditulis terbuka di naskah.
+
+## Status
+
+- **29 November 2026: dikirim** ke Health Information Science and Systems, koleksi *Toward Trustworthy and Generalizable AI in
+  Healthcare*. Status awal: *Under consideration* (Version 1, private; dipantau lewat dashboard Research Square).
+- Selama naskah diproses HISS, versi PMEA (`../jurnal/`) **tidak** dikirim ke jurnal lain.
+- Bahan revisi yang sudah diantisipasi: pemilihan bias nested untuk hasil AFDB, evaluasi episode sebelum cek kualitas, detektor RR
+  independen yang sudah terbit, dan mitigasi batas detak.
