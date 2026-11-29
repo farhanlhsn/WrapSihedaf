@@ -18,7 +18,7 @@ Naskah ini turunan dari versi PMEA (`../jurnal/main.tex`); isi ilmiahnya sama. Y
 | `main.tex` | Naskah HISS. Isian merah `\isi{...}` = **[DIISI PENULIS]** |
 | `latexmkrc` | BIBINPUTS ke `..` dan `../jurnal` |
 | `kemas.py` | Membuat folder datar `kirim/` (tanpa `../`, tanpa komentar internal), mengompilasinya, lalu membuat zip. Menolak berjalan bila isian masih kosong, kecuali dengan `--draf` |
-| `kirim/`, `submisi_hiss.zip` | Paket unggahan: `main.tex`, `angka.tex`, `angka_jurnal.tex`, `Fig1–4.pdf`, `refs*.bib`, `main.bbl`, `main.pdf`, `ESM_1.csv` (Online Resource 1: CI alarm per pita detak; unggah sebagai *Electronic Supplementary Material*) |
+| `kirim/`, `submisi_hiss.zip` | Paket unggahan: `main.tex`, `angka.tex`, `angka_jurnal.tex`, `Fig1–4.pdf`, `refs*.bib`, `main.bbl`, `main.pdf`, `ESM_1.pdf` (Online Resource 1: CI alarm per pita detak, PDF karena sistem Springer menolak CSV; unggah sebagai *Supplementary Material*) |
 | `cover_letter.md` | Draf cover letter (bahasa Inggris) |
 
 ## Langkah sebelum klik "Submit"
