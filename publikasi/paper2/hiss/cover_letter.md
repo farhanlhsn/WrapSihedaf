@@ -24,5 +24,5 @@ This manuscript has not been published and is not under consideration elsewhere.
 Sincerely,
 Muhammad Farhan Al Hasan
 School of Computing, Telkom University, Bandung, Indonesia
-farhanlhsn@student.telkomuniversity.ac.id
+farhanlhsn@gmail.com
 ORCID: https://orcid.org/0009-0000-3953-039X
