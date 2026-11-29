@@ -88,8 +88,12 @@ def main(draf=False):
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
-    tex = tex.replace("\\input{../angka.tex}", "\\input{angka.tex}").replace("\\input{../jurnal/angka_jurnal.tex}",
-                                                                            "\\input{angka_jurnal.tex}")
+    # angka.tex dan angka_jurnal.tex disatukan ke main.tex: sistem Springer tidak menerima .tex sebagai LaTeX Supporting File
+    def tanpa_komentar(path):
+        return "\n".join(l for l in path.read_text().splitlines() if not l.lstrip().startswith("%"))
+    for inp, src in (("\\input{../angka.tex}", P2 / "angka.tex"), ("\\input{../jurnal/angka_jurnal.tex}", P2 / "jurnal/angka_jurnal.tex")):
+        assert tex.count(inp) == 1, inp
+        tex = tex.replace(inp, tanpa_komentar(src))
     for src, dst in GAMBAR.items():
         assert src in tex, src
         tex = tex.replace("{" + src + "}", "{" + dst + "}")
@@ -99,8 +103,8 @@ def main(draf=False):
     tex = "\n".join(l for l in tex.splitlines() if not l.lstrip().startswith("%")) + "\n"
     assert "../" not in tex, "masih ada path ../ di naskah"
     (OUT / "main.tex").write_text(tex)
-    for src, dst in ((P2 / "angka.tex", "angka.tex"), (P2 / "jurnal/angka_jurnal.tex", "angka_jurnal.tex"),
-                     (P2 / "refs.bib", "refs.bib"), (P2 / "jurnal/refs_tambahan.bib", "refs_tambahan.bib")):
+    assert "\\input{" not in tex, "masih ada \\input di naskah"
+    for src, dst in ((P2 / "refs.bib", "refs.bib"), (P2 / "jurnal/refs_tambahan.bib", "refs_tambahan.bib")):
         isi = "\n".join(l for l in src.read_text().splitlines() if not l.lstrip().startswith("%"))   # tanpa catatan internal
         (OUT / dst).write_text(isi + "\n")
     # Online Resource 1 (CI alarm per pita detak). Springer meminta identitas artikel di setiap berkas suplemen.
