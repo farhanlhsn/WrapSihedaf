@@ -13,11 +13,9 @@ hide this failure. It then measures the cost of each mitigation, including a pre
 were not used to choose its threshold, with analysis plans fixed before model outputs were computed. All data are public and all
 numbers are generated from cached predictions by scripts that check them against earlier outputs.
 
-Related submission: a companion conference paper ("Where did the F1 go? A fixed-model decomposition of performance inflation in RR-interval atrial fibrillation and flutter
-classification", submitted to ICIMPACT 2027 and under review)
-describes the evaluation protocol and compares the same models on AFDB. The present manuscript does not repeat that comparison; it
-reports stress tests and mitigation analyses that are not part of the conference paper. I can provide the conference paper to the
-editor on request.
+Related work: a separate manuscript in preparation (not yet submitted) uses the same RR-interval models to analyse how evaluation
+choices on the MIT-BIH AFDB change their reported performance. The present manuscript does not report that analysis; it reports
+stress tests and mitigation analyses that are not part of the other manuscript. I can provide it to the editor on request.
 
 This manuscript has not been published and is not under consideration elsewhere. The author declares no competing interests and received no funding for this work.
 

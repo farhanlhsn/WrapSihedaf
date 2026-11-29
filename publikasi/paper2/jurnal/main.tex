@@ -80,9 +80,9 @@ the problem by design: they report a separate high-heart-rate result above 100\,
 still \citep{fda_den180042,fda_k212372}. We found no study that quantified how often AFDB-trained RR models alarm on sinus
 tachycardia, whether AFDB-based evaluation can detect it, or what each mitigation costs in flutter detection.
 
-This paper reports such a stress test for RR-interval AF/AFL classifiers developed for a 50\,Hz single-lead device. A separate
-study \citep{anon_paper1j} describes the evaluation protocol and compares the same models on AFDB; we do not repeat that
-comparison. Our contributions are as follows:
+This paper reports such a stress test for RR-interval AF/AFL classifiers developed for a 50\,Hz single-lead device. A comparison of the
+same models on AFDB itself, and of how AFDB evaluation choices change their reported performance, is the subject of a separate
+manuscript in preparation \citep{anon_paper1j} and is not repeated here. Our contributions are as follows:
 \begin{itemize}
 \item We measure where AFDB-trained models stop calling regular rhythms Normal, and show why AFDB-based evaluation cannot
 reveal it.
@@ -484,7 +484,7 @@ classifier alarmed on almost all labelled sinus tachycardia at $\geq$120\,bpm an
 datasets. This is
 consistent with the composition of AFDB, where fast Normal windows were scarce and more irregular than fast flutter windows. A model
 fitted to these data can learn that fast and regular means flutter, and P2 indeed called most fast sinus tachycardia AFL rather than AF. Because such windows are 0.1\% of AFDB Normal windows, the error
-leaves aggregate scores almost unchanged, even under patient-wise evaluation with bootstrap CIs \citep{anon_paper1j}. The finding
+leaves aggregate scores almost unchanged, even under patient-wise evaluation with bootstrap CIs. The finding
 extends earlier concerns about AFDB-based evaluation \citep{butkuviene2021,domazetoski2022} and earlier reports of sinus-tachycardia
 false positives in implanted and photoplethysmographic detectors \citep{tse1999,genzoni2020}. Our evidence covers the
 configurations tested here; it does not show that every RR-only classifier must fail in this way.
