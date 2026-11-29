@@ -135,7 +135,7 @@ def makro(D):
     m["JbNsrdbDone"], m["JbNsrdbDoneCI"] = pc(ns["nilai"]), ci_pc(ns["ci"])
     # P(Δ > 0) = 1 dari 2.000 resample ditulis > 0,999; batas bawah eksak untuk 155/155
     m["JaflFastP"] = "$>$0.999" if d["p_lebih"] == 1.0 else f"= {d['p_lebih']:.3f}"
-    m["JaflFastLo"] = pc(0.025 ** (1 / g3["n_window"]))
+    m["JaflFastLo"] = pc(0.025 ** (1 / g3["n_unit"]))                      # Clopper–Pearson eksak dengan n = unit (pasien/EKG)
     # alarm palsu S1 per jam non-AF (penyebut tabel = seluruh waktu analisis, termasuk AF)
     per_nonaf = {}
     for ds, src, key in (("LTAFDB", "v165", None), ("MIT-BIH", "v165", None), ("CPSC 2021", "v165", None), ("SHDB-AF", "v166", None)):
@@ -253,7 +253,7 @@ def tabel_a(D):
             return "--"
         v, (lo, hi) = r[k]["nilai"], r[k]["ci"]
         if lo == hi == v == 1.0:
-            return f"100 [{pc(0.025 ** (1 / r['n_window']), 0)}, 100]$^{{c}}$"
+            return f"100 [{pc(0.025 ** (1 / r['n_unit']), 0)}, 100]$^{{c}}$"
         return f"{pc(v, 0)} [{pc(lo, 0)}, {pc(hi, 0)}]"
     for ds, lbl in (("Chapman–Shaoxing", "Chapman--Shaoxing"), ("Georgia", "Georgia"), ("PTB-XL", "PTB-XL"),
                     ("Chapman–Ningbo", "Chapman--Ningbo$^{a}$")):
@@ -371,16 +371,23 @@ def tulis_esm(D):
             "incartdb": "INCART", "svdb": "SVDB (no rhythm labels)"}
     with open(HERE / "ESM_1.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["dataset", "heart_rate_band_bpm", "system", "non_af_windows", "units", "alarm_fraction", "ci95_low", "ci95_high"])
+        w.writerow(["dataset", "heart_rate_band_bpm", "system", "non_af_windows", "units", "alarm_fraction", "ci95_low", "ci95_high",
+                    "ci_note"])
         for ds in URUT_B:
             pita = dict(D["b"]["data"][ds]["pita"])
             pita[">=120 (Fig. 3)"] = D["b"]["data"][ds]["pita4"]["≥ 120"]                 # pita gabungan untuk Gambar 3
             for band, x in pita.items():
                 for sis in ("P2", "D-1"):
                     if x.get("n_window") and sis in x:
+                        lo, hi = x[sis]["ci"]
+                        if x["n_unit"] == 1:
+                            ci, cat = ["NA", "NA"], "single unit: between-unit uncertainty not estimable"
+                        elif lo == hi:
+                            ci, cat = [f"{lo:.4f}", f"{hi:.4f}"], "degenerate: all resampled units gave the same value; not a precise estimate"
+                        else:
+                            ci, cat = [f"{lo:.4f}", f"{hi:.4f}"], ""
                         w.writerow([nama.get(ds, ds), band.replace("–", "-").replace("≥ ", ">=").replace("< ", "<"), sis,
-                                    x["n_window"], x["n_unit"], f"{x[sis]['nilai']:.4f}", f"{x[sis]['ci'][0]:.4f}",
-                                    f"{x[sis]['ci'][1]:.4f}"])
+                                    x["n_window"], x["n_unit"], f"{x[sis]['nilai']:.4f}", *ci, cat])
 
 
 def tulis(D, m):

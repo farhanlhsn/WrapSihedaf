@@ -272,8 +272,11 @@ CPSC 2021 secondary set was not recomputed, and its earlier result is quoted.
 An alarm is a window classified AF or AFL. Confidence intervals (CIs) are 95\% percentile intervals from 2{,}000 bootstrap
 resamples of subjects (or records or ECGs, when no subject identifier exists), stratified by dataset where data are pooled.
 Paired differences use the same resamples for both systems; $P(\Delta{>}0)$ is the fraction of resamples with a positive
-difference. Alarm rates of the packages on Chapman sinus tachycardia (table~\ref{tab:main}) use Wilson intervals. Where every unit alarmed,
-the bootstrap interval is degenerate and we give the exact one-sided 97.5\% Clopper--Pearson lower bound instead. For AFDB macro-F1,
+difference. Alarm rates of the packages on Chapman sinus tachycardia (table~\ref{tab:main}) use Wilson intervals. In table~\ref{tab:flutter}, where every ECG alarmed, the bootstrap
+interval is degenerate and we give instead the exact one-sided 97.5\% Clopper--Pearson lower bound, with the number of
+bootstrap units (patients or ECGs) as sample size. In the heart-rate band results (figure~\ref{fig:cross} and Online Resource 1),
+intervals from a single unit are not reported and other zero-width bootstrap intervals are flagged: with few units they arise
+when all resampled units give the same value and do not indicate precision. For AFDB macro-F1,
 the mean F1 over the three classes, we use the same paired bootstrap with AFDB patients as units.
 
 \subsection{Use of generative AI tools}
@@ -372,7 +375,8 @@ AF or AFL by P2 and by the waveform gate D-1, with 95\% bootstrap CIs over
 subjects or records. Dotted lines separate short ECG (10--60\,s), the wearable patch, Holter databases, and SVDB, whose rhythm is not annotated
 (excluded from cross-dataset counts). D-1 was not run on
 Chapman (raw signals not available). PTB-XL and an Icentia11k subset were part of the curve used to choose D-1's threshold; the
-Icentia11k segments shown here were not, although its patients with AF were.}
+Icentia11k segments shown here were not, although its patients with AF were. Zero-width intervals (for example MIT-BIH, 4
+records) arise when all resampled units give the same value and do not indicate precision.}
 \label{fig:cross}
 \end{figure}
 
@@ -437,7 +441,7 @@ Data & ECGs & Rate (bpm) & RR CV & P2 alarm (\%) & P2 class AFL (\%) & D-0 alarm
 \vspace{2pt}
 \raggedright\footnotesize Rate and CV are medians. $^{a}$Secondary: Ningbo AFL labels are unreliable \citep{zheng2022ecgarrhythmia};
 the fast, regular subset is shown for completeness. $^{c}$All ECGs alarmed; the lower bound is the exact one-sided 97.5\%
-Clopper--Pearson bound.
+Clopper--Pearson bound with the number of patients or ECGs as sample size.
 \end{table}
 
 \subsection{Waveform gate: what it fixes and what it costs}\label{sec:gate}
