@@ -78,9 +78,12 @@ def makro(D):
     m["JaflGeAllHr"] = f"{ge['semua AFL']['detak_median']:.0f}"
     m["JnAflGe"], m["JnAflSx"], m["JnAflPt"] = (ribu(x["semua AFL"]["n_window"]) for x in (ge, sx, pt))
     # B: alarm non-AF ≥ 120 bpm lintas data
-    p2 = {ds: r["pita4"]["≥ 120"]["P2"]["nilai"] for ds, r in b["data"].items() if r["pita4"]["≥ 120"].get("n_window")}
-    d1 = {ds: r["pita4"]["≥ 120"]["D-1"]["nilai"] for ds, r in b["data"].items()
+    berlabel = {ds: r for ds, r in b["data"].items() if ds not in TANPA_LABEL}       # SVDB: tanpa label ritme, dilaporkan terpisah
+    p2 = {ds: r["pita4"]["≥ 120"]["P2"]["nilai"] for ds, r in berlabel.items() if r["pita4"]["≥ 120"].get("n_window")}
+    d1 = {ds: r["pita4"]["≥ 120"]["D-1"]["nilai"] for ds, r in berlabel.items()
           if r["pita4"]["≥ 120"].get("n_window") and "D-1" in r["pita4"]["≥ 120"]}
+    sv = b["data"]["svdb"]["pita4"]["≥ 120"]
+    m["JbSvdbPtwo"], m["JbSvdbDone"], m["JnWinSvdb"] = pc(sv["P2"]["nilai"]), pc(sv["D-1"]["nilai"]), ribu(sv["n_window"])
     m["JnDataB"] = str(len(p2))
     m["JbPtwoMin"], m["JbPtwoMax"] = pc(min(p2.values())), pc(max(p2.values()))
     m["JbPtwoNinety"] = str(sum(v >= 0.93 for v in p2.values()))
@@ -89,8 +92,8 @@ def makro(D):
     m["JbHolterMin"], m["JbHolterMax"] = pc(min(d1[k] for k in holter), 0), pc(max(d1[k] for k in holter), 0)
     m["JbKlinisMin"], m["JbKlinisMax"] = pc(min(d1[k] for k in klinis), 0), pc(max(d1[k] for k in klinis), 0)
     m["JbIcentiaPtwo"], m["JbIcentiaDone"] = pc(p2["Icentia11k"]), pc(d1["Icentia11k"])
-    m["JnWinB"] = ribu(sum(r["pita4"]["≥ 120"]["n_window"] for r in b["data"].values()))
-    low = [r["pita"]["< 100"]["P2"]["nilai"] for r in b["data"].values()]
+    m["JnWinB"] = ribu(sum(r["pita4"]["≥ 120"]["n_window"] for r in berlabel.values()))
+    low = [r["pita"]["< 100"]["P2"]["nilai"] for r in berlabel.values()]
     m["JbLowMin"], m["JbLowMax"] = pc(min(low), 0), pc(max(low), 0)
     ep = D["v165"]["hasil"]["Latihan fisik"]
     m["JexFaSone"], m["JexFaR"] = f"{ep['D-1']['30']['palsu_per_jam']:.2f}", f"{ep['v3.1']['30']['palsu_per_jam']:.1f}"
@@ -119,7 +122,8 @@ def makro(D):
     lr = [nst[k]["R = v3.1 + 30 s"] for k in ("06", "00", "_6")]
     m["JnstRMin"], m["JnstRMax"] = f"{min(lr):.1f}", f"{max(lr):.1f}"
     # semua Holter (9 database) untuk D-1 pada non-AF ≥ 120 bpm, dan NSRDB (orang sehat) tersendiri
-    semua_h = ("LTAFDB", "CPSC 2021", "NSRDB", "EDB", "SHDB-AF", "afpdb", "incartdb", "svdb", "MIT-BIH")
+    semua_h = ("LTAFDB", "CPSC 2021", "NSRDB", "EDB", "SHDB-AF", "afpdb", "incartdb", "MIT-BIH")
+    m["JnHolterAll"] = {8: "eight"}[len(semua_h)]
     m["JbHolterAllMin"], m["JbHolterAllMax"] = pc(min(d1[k] for k in semua_h)), pc(max(d1[k] for k in semua_h), 0)
     ns = b["data"]["NSRDB"]["pita4"]["≥ 120"]["D-1"]
     m["JbNsrdbDone"], m["JbNsrdbDoneCI"] = pc(ns["nilai"]), ci_pc(ns["ci"])
@@ -139,6 +143,13 @@ def makro(D):
     n_hi = sum(pl[k]["n"] for k in hi)
     assert f"{n_hi:,}" == A2_makro("nWinEx"), (n_hi, A2_makro("nWinEx"))
     m["JexDoneHi"] = pc(sum(pl[k]["alarm"] * pl[k]["n"] for k in hi) / n_hi)
+    t3 = next(r for r in json.loads((ROOT / "v3_evaluasi_robust/laporan/_build/tables.json").read_text())["results"]
+              if r["key"] == "MicroTransformer +bias")
+    p1 = json.loads((ROOT / "publikasi/paper1/angka.json").read_text())["ref"]["mf"]
+    assert abs(t3["Macro-F1"][0] - p1[0]) < 1e-12
+    m["JptwoMf"], m["JptwoMfCI"] = n3(t3["Macro-F1"][0]), f"[{t3['Macro-F1'][1]:.2f}, {t3['Macro-F1'][2]:.2f}]"
+    m["JptwoRn"], m["JptwoRaf"] = n3(t3["Normal R"][0]), n3(t3["AFIB R"][0])
+    m["JptwoRafl"], m["JptwoRaflCI"] = n3(t3["AFL R"][0]), f"[{t3['AFL R'][1]:.2f}, {t3['AFL R'][2]:.2f}]"
     # biaya komputasi gerbang: latensi CPU (v16.1) dan jumlah parameter dari checkpoint
     m["JgateMs"] = f"{load('v16.1/ringkasan.json')['latensi']['cpu']['ms_per_window']:.0f}"
     m["JgateParams"] = f"{jumlah_parameter() / 1e6:.1f}"
@@ -173,6 +184,10 @@ def d1_tambahan():
     assert pc((d1[afl] > 0).mean(), 0) == A2_makro("gateAflAll") and str(int((d1[a83] > 0).sum())) == A2_makro("gateEightThreeHit")
     out["JdoneAflAfdb"] = pc((d1[afl] > AN.AMBANG_D1).mean())
     out["JdoneEightThree"] = str(int((d1[a83] > AN.AMBANG_D1).sum()))
+    d250 = AN.H16.tahap1(AN.E13.muat_afdb("250hz")[0])[1]          # kontrol v13: jalur EKG asli 250 Hz pada window yang sama
+    assert len(d250) == len(y)
+    out["JdoneAflNative"] = pc((d250[afl] > AN.AMBANG_D1).mean())
+    out["JdoneEightThreeNative"] = str(int((d250[a83] > AN.AMBANG_D1).sum()))
     pt = AN.ptbxl()
     st = pt["st"] & pt["ok"]
     assert abs((pt["d1"][st] > 0).mean() - float(A2_makro("gateStach")) / 100) < 0.0006
@@ -187,7 +202,7 @@ def d1_tambahan():
 # ── tabel episode (S1 vs R) ───────────────────────────────────────────
 PERAN = {"AFDB": "train/select", "Latihan fisik": "select", "LTAFDB": "locked", "MIT-BIH": "locked", "CPSC 2021": "locked",
          "NSRDB": "locked", "EDB": "locked", "SHDB-AF": "locked$^{a}$", "afpdb": "locked$^{a}$", "incartdb": "locked$^{a}$", "Icentia11k": "locked"}
-NAMA = {"Latihan fisik": "Exercise ECG", "Icentia11k": "Icentia11k (600 patients)", "afpdb": "AFPDB", "incartdb": "INCART"}
+NAMA = {"Latihan fisik": "Exercise ECG", "Icentia11k": "Icentia11k$^{b}$", "afpdb": "AFPDB", "incartdb": "INCART"}
 
 
 def tabel_episode(D):
@@ -195,28 +210,30 @@ def tabel_episode(D):
     for ds in ("AFDB", "Latihan fisik", "LTAFDB", "MIT-BIH", "CPSC 2021", "NSRDB", "EDB"):
         h, dt = D["v165"]["hasil"][ds], D["v165"]["data"][ds]
         s, r = h["D-1"]["30"], h["v3.1"]["30"]
-        rows.append((ds, dt["jam"], s.get("n_ref_30", 0), s, r))
+        rows.append((ds, dt["jam"], s.get("n_ref_30", 0), s, r, dt["window"] / (dt["window"] - dt["window_AF"])))
     for ds in ("SHDB-AF", "afpdb", "incartdb"):
         h, dt = D["v166"]["hasil"][ds], D["v166"]["data"][ds]
-        rows.append((ds, dt["jam"], h["D-1 30 s"].get("n_ref_30", 0), h["D-1 30 s"], h["v3.1 30 s"]))
+        rows.append((ds, dt["jam"], h["D-1 30 s"].get("n_ref_30", 0), h["D-1 30 s"], h["v3.1 30 s"],
+                     dt["window"] / (dt["window"] - dt["window_AF"])))
     ic = D["v167"]["icentia"]
     s_af, r_af = ic["AF"]["S1 = D-1 + 30 s"], ic["AF"]["R = v3.1 + 30 s"]
     s_no, r_no = ic["non-AF"]["S1 = D-1 + 30 s"], ic["non-AF"]["R = v3.1 + 30 s"]
     rows.append(("Icentia11k", D["v167"]["data"]["Icentia"]["jam"], s_af["n_ref_30"],
                  dict(se_episode_30=s_af["se_episode_30"], palsu_per_jam=s_no["palsu_per_jam"]),
-                 dict(se_episode_30=r_af["se_episode_30"], palsu_per_jam=r_no["palsu_per_jam"])))
+                 dict(se_episode_30=r_af["se_episode_30"], palsu_per_jam=r_no["palsu_per_jam"]), 1.0))   # kelompok non-AF
     # paritas dengan README/ringkasan: S1 di SHDB-AF, Icentia
     assert abs(rows[7][3]["se_episode_30"] - 0.9423543689320388) < 1e-12
     assert abs(rows[-1][3]["se_episode_30"] - D["v167"]["H2"]["titik_a"]) < 1e-12
     assert abs(rows[-1][3]["palsu_per_jam"] - D["v167"]["H1"]["titik_a"]) < 1e-12
     baris = []
-    for ds, jam, nref, s, r in rows:
+    for ds, jam, nref, s, r, k in rows:
         def f(x):
             if x is None or (isinstance(x, float) and np.isnan(x)) or not nref:
                 return "--"
             return f"{round(x * nref)}/{int(nref)}" if nref < 10 else n3(x)
         baris.append(f"{NAMA.get(ds, ds)} & {PERAN[ds]} & {ribu(round(jam))} & {ribu(nref) if nref else '--'} & "
-                     f"{f(s.get('se_episode_30'))} & {f(r.get('se_episode_30'))} & {s['palsu_per_jam']:.2f} & {r['palsu_per_jam']:.2f} \\\\")
+                     f"{f(s.get('se_episode_30'))} & {f(r.get('se_episode_30'))} & {s['palsu_per_jam']:.2f} & {r['palsu_per_jam']:.2f} & "
+                     f"{s['palsu_per_jam'] * k:.2f} & {r['palsu_per_jam'] * k:.2f} \\\\")
     return baris
 
 
@@ -281,8 +298,10 @@ def tabel_data(D):
 
 # ── tabel B (lampiran) ────────────────────────────────────────────────
 URUT_B = ("Chapman", "Georgia", "PTB-XL", "CinC 2017", "Icentia11k", "LTAFDB", "CPSC 2021", "NSRDB", "EDB", "SHDB-AF", "afpdb",
-          "incartdb", "svdb", "MIT-BIH")
-LABEL_B = {"Chapman": "Chapman", "Icentia11k": "Icentia11k", "afpdb": "AFPDB", "incartdb": "INCART", "svdb": "SVDB"}
+          "incartdb", "MIT-BIH", "svdb")
+TANPA_LABEL = ("svdb",)                                   # tidak ada anotasi ritme (1 dari 78 rekaman punya satu label non-AF)
+LABEL_B = {"Chapman": "Chapman", "Icentia11k": "Icentia11k", "afpdb": "AFPDB$^{a}$", "incartdb": "INCART", "svdb": "SVDB$^{b}$"}
+LABEL_G = {**LABEL_B, "afpdb": "AFPDB (AF-free by design)", "svdb": "SVDB (no rhythm labels)"}
 
 
 def tabel_b(D):
@@ -306,7 +325,7 @@ def gambar_pita_lintas(D):
     plt = A2.gaya()
     plt.rcParams.update({"font.size": 8})
     fig = plt.figure(figsize=(5.6, 3.6))
-    ax = fig.add_axes([0.19, 0.12, 0.66, 0.78])
+    ax = fig.add_axes([0.27, 0.12, 0.60, 0.78])
     urut = list(URUT_B)[::-1]
     for i, ds in enumerate(urut):
         x = D["b"]["data"][ds]["pita4"]["≥ 120"]
@@ -318,10 +337,10 @@ def gambar_pita_lintas(D):
             ax.plot([lo, hi], [i + dy] * 2, color=warna, lw=1.0, clip_on=False)
             ax.plot(v, i + dy, mk, color=warna, ms=4.2, mec="white", mew=0.5, clip_on=False)
         ax.text(104, i, f"{n:,}", va="center", fontsize=6.5, color=A2.MUTED, clip_on=False)
-    for y in (8.5, 9.5):                                               # batas: Holter | wearable | EKG 10-60 s
+    for y in (0.5, 8.5, 9.5):                                          # batas: SVDB | Holter | wearable | EKG 10-60 s
         ax.axhline(y, color=A2.MUTED, lw=0.4, ls=(0, (2, 2)))
     ax.set_yticks(range(len(urut)))
-    ax.set_yticklabels([LABEL_B.get(d, d) for d in urut])
+    ax.set_yticklabels([LABEL_G.get(d, d) for d in urut])
     ax.set_xlim(0, 100)
     ax.set_ylim(-0.6, len(urut) - 0.4)
     ax.set_xlabel("Non-AF windows at $\\geq$120 bpm classified AF or AFL (%)")
@@ -337,6 +356,23 @@ def gambar_pita_lintas(D):
     FIG.mkdir(exist_ok=True)
     fig.savefig(FIG / "pita_lintas.pdf")
     fig.savefig(FIG / "pita_lintas.png", dpi=200)
+
+
+def tulis_esm(D):
+    """Online Resource 1: alarm per pita detak dengan CI bootstrap (b.json), satu baris per data × pita × sistem."""
+    import csv
+    nama = {"Chapman": "Chapman-Shaoxing and Ningbo", "afpdb": "AFPDB (AF-free by design, no rhythm labels)",
+            "incartdb": "INCART", "svdb": "SVDB (no rhythm labels)"}
+    with open(HERE / "ESM_1.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["dataset", "heart_rate_band_bpm", "system", "non_af_windows", "units", "alarm_fraction", "ci95_low", "ci95_high"])
+        for ds in URUT_B:
+            for band, x in D["b"]["data"][ds]["pita"].items():
+                for sis in ("P2", "D-1"):
+                    if x.get("n_window") and sis in x:
+                        w.writerow([nama.get(ds, ds), band.replace("–", "-").replace("≥ ", ">=").replace("< ", "<"), sis,
+                                    x["n_window"], x["n_unit"], f"{x[sis]['nilai']:.4f}", f"{x[sis]['ci'][0]:.4f}",
+                                    f"{x[sis]['ci'][1]:.4f}"])
 
 
 def tulis(D, m):
@@ -356,4 +392,5 @@ if __name__ == "__main__":
     m = makro(D)
     tulis(D, m)
     gambar_pita_lintas(D)
+    tulis_esm(D)
     print(f"{len(m)} makro, 4 tabel, 1 gambar")

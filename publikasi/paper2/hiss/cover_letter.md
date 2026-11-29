@@ -8,7 +8,7 @@ The work addresses topic 3.6 of the collection (robust, generalizable and low-co
 validation, benchmarking and reproducibility, low-cost systems for home monitoring). RR-interval classifiers are attractive for
 low-power wearable ECG, but they are developed and evaluated on the MIT-BIH Atrial Fibrillation Database, which contains almost no
 fast sinus rhythm. The study shows that AFDB-trained classifiers raise atrial fibrillation or flutter alarms on almost all sinus tachycardia,
-in physician-labelled clinical ECGs, exercise ECG and fast non-AF windows from 14 public datasets, and that aggregate AFDB metrics
+in physician-labelled clinical ECGs, exercise ECG and fast non-AF windows from 13 labelled public datasets, and that aggregate AFDB metrics
 hide this failure. It then measures the cost of each mitigation, including a pretrained waveform model used as a gate, on data that
 were not used to choose its threshold, with analysis plans fixed before model outputs were computed. All data are public and all
 numbers are generated from cached predictions by scripts that check them against earlier outputs.

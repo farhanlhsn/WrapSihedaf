@@ -42,6 +42,8 @@ def main(draf=False):
                      (P2 / "refs.bib", "refs.bib"), (P2 / "jurnal/refs_tambahan.bib", "refs_tambahan.bib")):
         isi = "\n".join(l for l in src.read_text().splitlines() if not l.lstrip().startswith("%"))   # tanpa catatan internal
         (OUT / dst).write_text(isi + "\n")
+    shutil.copy(P2 / "jurnal/ESM_1.csv", OUT / "ESM_1.csv")                # Online Resource 1 (CI alarm per pita detak)
+    assert "Online Resource 1" in tex
     # kompilasi di folder datar (bukti bahwa paket berdiri sendiri)
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main.tex"], ["bibtex", "main"],
                 ["pdflatex", "-interaction=nonstopmode", "main.tex"], ["pdflatex", "-interaction=nonstopmode", "main.tex"]):
