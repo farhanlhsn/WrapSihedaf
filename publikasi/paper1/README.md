@@ -4,6 +4,9 @@
 Classification.* Isi: C1–C3 + C5 dari [../kerangka_paper_evaluasi.md](../kerangka_paper_evaluasi.md); rencana dan aturan anti tumpang
 tindih ada di [../rencana_dua_paper.md](../rencana_dua_paper.md). Tenggat EDAS: **30 November 2026**.
 
+> **2 Desember 2026: tidak jadi dikirim ke ICIMPACT** (tidak ada dana). Versi jurnal untuk *Physiological Measurement* (penulis
+> tunggal, jalur langganan) ada di [jurnal/](jurnal/README.md). Draf konferensi di bawah disimpan sebagai sumber.
+
 | Berkas | Isi |
 |---|---|
 | `main.tex` | Naskah (IEEEtran conference, A4, bahasa Inggris). Semua angka lewat makro dari `angka.tex`. `\blindtrue` = versi anonim untuk submisi, `\blindfalse` = versi bernama |

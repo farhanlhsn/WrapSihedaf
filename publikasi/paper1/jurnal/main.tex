@@ -1,0 +1,542 @@
+% Paper 1, versi jurnal (target: Physiological Measurement, IOP; review double-anonymous bawaan IOP; penulis tunggal).
+% Diperluas dari draf konferensi ../main.tex (ICIMPACT, tidak pernah dikirim). Format bebas menurut IOP (PDF tunggal, >= 12 pt);
+% PMEA mewajibkan sitasi Harvard (natbib, author-year).
+% Angka: ../angka.tex (dibuat ../angka.py) + angka_jurnal.tex (dibuat angka_jurnal.py). Jangan ketik angka manual.
+% Pernyataan etik, AI, dan cover letter untuk sistem submisi: pernyataan_submisi.md.
+\documentclass[12pt,a4paper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\setcitestyle{aysep={},yysep={,}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\emergencystretch=2em
+\input{../angka.tex}
+\input{angka_jurnal.tex}
+
+\title{Where did the F1 go? A fixed-model decomposition of performance inflation in RR-interval atrial fibrillation and
+flutter classification}
+\author{Anonymous author(s)\\[2pt]\small Affiliations withheld for double-anonymous review}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textit{Objective.} Reported performance of RR-interval classifiers for atrial fibrillation (AF) and atrial flutter (AFL)
+on the MIT-BIH Atrial Fibrillation Database (AFDB, 23 patients) is hard to compare because evaluation choices vary. We quantified how much each choice changes the score of the same trained models and how robust model comparisons are.
+\textit{Approach.} After reproducing a reported macro-F1 of \mfA{} on one five-fold patient partition, we trained 25 fold models in
+$5\times5$ patient-level cross-validation, held them fixed, and changed one evaluation condition at a time: metric aggregation,
+test-window stride, R-peak source and front-end. We compared \JnConfig{} configurations of
+architecture, class weighting and resampling with a recalibrated reference in paired patient-bootstrap tests, with nested
+bootstrap, fully nested bias selection and leave-dominant-patient-out checks.
+\textit{Main results.} Aligning test-window strides lowered pooled macro-F1 from \mfE{} to \mfG{} without any patient leakage:
+thinning densely sampled AFL test windows halved AFL precision while the macro-averaged area under the ROC curve did not change.
+The 50\,Hz detector pipeline cost \adI{}, and the originally deployed peak-finding front-end, which had no quality gate, lowered
+macro-F1 to \mfJ{} and degraded discrimination far more than any other step (macro AUROC \aucI{} to \aucJ). None of the \JnConfig{} configurations outperformed
+the reference (\refMF); \JnWorse{} were worse, including all \JnResample{} resampling configurations, and within-model tests showed that the handling of
+class imbalance changed results in a model-dependent direction. Fully nested bias selection
+changed the reference by \JnestD{} (95\% CI \JnestDCI). The reference's advantage over the original recipe became
+less certain ($P$ \pFixOne{} to \pWoOne) when the patient contributing \share\% of AFL windows was excluded.
+\textit{Significance.} On AFDB, test-window construction changed a reported score as much as switching between many of the
+models, and the deployed front-end changed it far more. We provide a seven-item reporting checklist.
+\end{abstract}
+
+\noindent\textbf{Keywords:} atrial fibrillation, atrial flutter, RR interval, evaluation methodology, data leakage,
+reproducibility, wearable ECG
+
+\section{Introduction}
+Single-lead wearable electrocardiography (ECG) makes long-term screening for atrial fibrillation (AF) and atrial flutter (AFL)
+practical. Classifiers that use only the sequence of RR intervals between successive heartbeats are attractive for such devices:
+beat detection runs on low-power hardware that samples at only 50\,Hz, the input is small, and the models can be tiny. AFL is
+rarer than AF, and AFL with fixed 2:1 atrioventricular conduction produces a fast but regular rhythm, so AFL is the hardest of the
+three classes (Normal, AF, AFL) for RR-only methods.
+
+The MIT-BIH Atrial Fibrillation Database (AFDB) \citep{moody1983afdb,goldberger2000physionet}, a set of long-term ambulatory
+(Holter) recordings, is the de facto benchmark for RR-based AF detection. It contains only 23 records with ECG signals, and AFL
+occurs in just seven of them. With so few patients, a reported score depends strongly on how the evaluation is set up: which
+windows are tested, how metrics are aggregated across folds, how decision thresholds are chosen and which beats the classifier
+sees. These choices are rarely reported in full, and published AFDB results are therefore hard to compare.
+
+Prior work has shown that splitting windows rather than patients inflates AF-detection results
+\citep{dechazal2004,butkuviene2021,domazetoski2022}. Less is known about three related questions: (i) how much each evaluation
+choice contributes when the trained models are held fixed, (ii) how large the inflation can be \emph{without} any patient leakage,
+and (iii) how fragile ``model X is better'' conclusions are on a database with seven AFL patients.
+
+This paper is a case study from the development of a three-class RR-interval classifier for a 50\,Hz single-lead wearable
+device. An early
+pipeline reported a macro-F1 of \mfA{}. We first reproduced that score, then held a set of trained models fixed and changed one
+evaluation condition at a time, so that each change in score can be attributed to the evaluation rather than to the model. We then
+compared alternative architectures and training recipes with a recalibrated reference under one protocol and examined how much
+those comparisons depend on a single patient and on how decision thresholds are selected. Our contributions are:
+\begin{itemize}
+\item a fixed-model decomposition of an inflated AFDB score into partitioning, metric aggregation, test-window construction,
+R-peak source and front-end effects, including a check on matched windows;
+\item a paired comparison of \JnConfig{} configurations (nine RR-interval models, class weighting and resampling within training
+folds) against the reference, in which none was better, with paired recipe-vs-recipe tests showing that the handling of class
+imbalance changed results as much as the architecture, in a model-dependent direction;
+\item robustness analyses of the comparisons: a nested bootstrap, fully nested selection of decision biases, per-patient AFL recall
+and the dependence of a conclusion on a single patient;
+\item a silent cross-validation pitfall in a widely used library, and a seven-item reporting checklist that extends existing
+recommendations \citep{butkuviene2021,collins2024tripodai}.
+\end{itemize}
+A companion study \citep{anon_paper2j} tests the same models on sinus tachycardia, which AFDB barely contains; it uses the protocol
+described here and does not repeat the AFDB comparisons.
+
+\section{Background}
+The inter-patient paradigm for ECG classification was established for beat classification \citep{dechazal2004,luz2016}. For AF,
+\citet{butkuviene2021} found that only 4 of 14 deep-learning detectors evaluated on AFDB separated training and test patients, and
+that the specificity of a detector fell markedly once patients were separated. \citet{domazetoski2022} reported that AFL
+sensitivity dropped from 71\% to 5.4\% when a random split was replaced by a patient split. \citet{illarionov2018} showed that
+intra-patient AFDB splits saturate with little training data, and \citet{seo2021} reported large accuracy losses across databases.
+Classic RR-based AF detectors use RR irregularity statistics or entropy \citep{tateno2001,lake2011,petrenas2015}, and
+RR-based three-class AF/AFL classifiers exist \citep{ivanovic2019,faust2021}; all are evaluated on AFDB with few AFL patients.
+
+Leakage is broader than patient overlap. \citet{kapoor2023} catalogue leakage types in machine-learning-based science, including
+sampling bias in the test distribution, and overlapping windows have been shown to inflate results in activity recognition and
+electroencephalography \citep{dehghani2019,brookshire2024}. \citet{forman2010} showed that averaging F1 over folds is biased
+compared with pooling counts across folds. Post-hoc selection of thresholds or hyperparameters should be repeated inside the
+resampling procedure \citep{cawley2010,tsamardinos2018}, and data clustered by patient call for a patient-level bootstrap
+\citep{rutter2000}. With small samples, cross-validation estimates carry large error bars \citep{varoquaux2018}, and
+precision and F1 depend on class prevalence whereas ROC curves do not \citep{saito2015}.
+
+Front-end quality matters as well. RR-based AF detection degrades with noise and R-peak errors \citep{oster2015}, and 50\,Hz
+sampling is borderline for interval timing \citep{ellis2015,kwon2018}. Benchmarks of many ECG architectures often find differences
+within error bars \citep{clifford2017,strodthoff2021}. Class imbalance is usually addressed by class weighting or by resampling
+the training data \citep{he2009imbalanced}, for example with the synthetic minority over-sampling technique (SMOTE)
+\citep{chawla2002smote}. None of these studies decomposes an inflated figure while holding the models fixed.
+
+\section{Methods}
+\subsection{Data and window sets}\label{sec:data}
+We used the 23 AFDB records with ECG signals and their rhythm annotations, keeping 10-s windows that lie within a single Normal,
+AF or AFL segment; Normal denotes the AFDB \texttt{(N} rhythm label. Each window is represented by up to 30 RR intervals (in ms)
+and their first differences, with padding masks; at rates above
+180\,bpm a window keeps only its first 30 intervals. For the annotation-based sets we used the manually corrected \texttt{.qrsc} beat
+annotations where they exist (records 05091 and 07859) and the automated \texttt{.qrs} annotations otherwise. We built the
+following window sets from the same records (table~\ref{tab:windows}).
+\begin{itemize}
+\item \textbf{P0 windows} use annotated R-peaks at 250\,Hz with class-specific strides: 5\,s for Normal, 10\,s for AF and 1\,s for
+AFL. The dense AFL stride was meant to increase AFL training data, and the same extraction was used for testing.
+\item \textbf{P1 windows} (revised pipeline) use one stride rule for all classes: the extractor advances 5\,s after an accepted
+window and 1\,s after a rejected one. A quality gate accepts a window if its RR intervals lie in 300--2000\,ms, it contains at most
+one outlier and at least four intervals. R-peaks come either from the annotations or from a Pan--Tompkins-style detector
+\citep{pan1985} (5--15\,Hz band-pass, adaptive threshold, 250-ms minimum peak distance) run on the signal resampled to 50\,Hz
+(polyphase resampling with anti-aliasing filter).
+Accepted windows are therefore at least 5\,s apart but not on a fixed grid, and the annotation and detector window sets are not
+aligned in time.
+\item \textbf{Deployed front-end}: the original device backend resampled the 50\,Hz signal to 250\,Hz and applied a generic peak
+finder (threshold at the signal mean, minimum distance 0.4\,s, which caps the detectable rate at 150\,bpm) without
+filtering or quality gating, on a fixed 5-s grid.
+\end{itemize}
+Of the \nAflDet{} AFL windows in the detector set, \share\% come from a single record (04936).
+
+\begin{table}[t]
+\centering
+\caption{Window sets used in this study. Counts are Normal / AF / AFL windows.}
+\label{tab:windows}
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+Window set & Construction & Windows (N / AF / AFL) \\
+\midrule
+P0 windows & annotated R-peaks, 250\,Hz; strides 5\,s / 10\,s / 1\,s & \nNormLab{} / \nAfLab{} / \nAflLab \\
+P0, AFL thinned & as above, AFL windows kept $\geq$5\,s apart within a record & \nNormLab{} / \nAfLab{} / \nAflThin \\
+P1 windows, detector & 50\,Hz detector, one stride rule, quality gate (deployment condition) & \nNormDet{} / \nAfDet{} / \nAflDet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Models and training recipes}\label{sec:models}
+The original recipe (P0) is a MicroTransformer with 8{,}739 parameters ($d_\text{model}=32$, two attention heads) trained with
+class-weighted cross-entropy, AdamW (learning rate $10^{-3}$, weight decay $10^{-4}$), batch size 256 and 30 epochs with cosine
+decay, using argmax decisions. Class weights were full inverse class frequencies. The P1 and P2 pipelines use the same
+architecture and recipe trained on P1 detector windows, so the reference uses full class weights.
+
+For comparison we trained nine further models (eight model types, with two BiGRU implementations), all on P1 detector windows. A first screening run used full
+inverse-frequency class weights for LightGBM \citep{ke2017lightgbm} on 16 heart-rate-variability (HRV) features (time-domain,
+Poincar\'e and entropy statistics of the window), a masked one-dimensional ResNet (ResNet1D) \citep{he2016resnet} and a
+bidirectional gated recurrent unit with attention (BiGRU-1) \citep{schuster1997brnn,cho2014gru}. The later models were a second
+BiGRU implementation (BiGRU-2, \JparamBiGRU{} parameters), a temporal convolutional network (TCN, \JparamTCN{} parameters)
+\citep{bai2018tcn}, InceptionTime (\JparamInceptionTime{} parameters) \citep{ismailfawaz2020inceptiontime}, MiniRocket
+\citep{dempster2021minirocket} with logistic regression, XGBoost \citep{chen2016xgboost} on the HRV features, and a
+radial-basis-function (RBF) support vector machine (SVM) \citep{cortes1995svm} with a Nystr\"om approximation
+\citep{williams2001nystrom}. These were trained with soft (square-root) inverse-frequency class weights, and BiGRU-2, TCN,
+InceptionTime and XGBoost also with full weights. The soft-weight configurations were specified in a design document before training: deep models used the reference
+training recipe (AdamW, cosine schedule, 30 epochs, batch 256) at fewer than about $10^5$ parameters, and no hyperparameter was
+chosen by looking at test folds; the full-weight and resampling variants were added after the soft-weight results were known, so
+they are exploratory. The logistic regression of MiniRocket did not converge within its iteration limit in 11 of 25 folds.
+
+To test resampling as an alternative to class weighting, four further configurations balanced the training windows inside each
+training fold only (test folds untouched): random undersampling of every class to the AFL count of the fold (BiGRU-2 and XGBoost),
+random oversampling of AF and AFL windows with replacement to the Normal count (BiGRU-2), and SMOTE \citep{chawla2002smote} ($k=5$) on the
+standardised HRV features (XGBoost). After resampling the class weights were set to one.
+
+All comparison models were scored with decision biases cross-fitted in the same way as for the reference
+(section~\ref{sec:protocol}), so every comparison is between combinations of architecture and training recipe under one decision
+rule. Three pipelines are compared on the same P1 detector test windows: P0 is the original recipe with argmax decisions (the 25 fold
+models of section~\ref{sec:decomp}, step H); P1 is the
+MicroTransformer trained on P1 windows with the fixed biases of the revised pipeline (0, $+2$, $-3$ for Normal, AF and AFL, selected
+on a grid of $-3$ to $+3$); and the recalibrated reference P2 uses the same out-of-fold probabilities as P1 with cross-fitted biases
+on a wider grid. ``P0 windows'' and ``P1 windows'' always denote a window extraction; P0, P1 and P2 without that qualifier denote
+pipelines.
+
+\subsection{Evaluation protocol}\label{sec:protocol}
+Patients were assigned to five folds by stratified round-robin (AFL patients, AF-dominant patients, others), repeated five times
+with different orders (seed 2026); AF-dominant means that more than half of a patient's windows are AF. Every model was trained on four folds and scored on the fifth with the same training seed rule
+for all configurations. Metrics were computed from pooled out-of-fold (OOF) predictions, i.e.\ each patient scored by the fold
+model that did not see that patient, within each repeat and then averaged over the five repeats. We report macro-F1 (mean of the
+per-class F1 scores), class-wise precision and recall, and the macro-averaged one-vs-rest area under the ROC curve (AUROC).
+
+Ninety-five per cent confidence intervals (CIs) come from 2{,}000 patient-bootstrap resamples, in which patients are drawn
+with replacement within three strata (AFL patients, AF-dominant patients and others), each patient as one unit with all its
+windows. Paired comparisons use identical resamples, and $P$ is the fraction of resamples in which
+the difference $\Delta$ is strictly positive. $P$ is a bootstrap probability, not a $p$-value; we call a configuration better
+if $P\geq0.95$, worse if $P\leq0.05$ and otherwise not distinguishable, without adjustment for multiplicity. This rule is
+one-sided at each end, so a verdict of ``worse'' can coexist with a 95\% CI that just reaches zero.
+
+Decision biases are additive offsets to the log-probabilities of AF and AFL before the argmax, with the Normal offset fixed at zero,
+chosen from a grid of $-7$ to $+3$ (step 0.25) to maximise macro-F1. They are cross-fitted: the offsets applied to a test fold are
+selected on the OOF predictions of the other four folds of the same repeat, so a patient's labels never select the offsets applied
+to that patient. The fold models that produced those predictions had, however, been trained on data that include the test fold, so
+this selection is not fully nested; section~\ref{sec:robust} tests whether that matters.
+
+\subsection{Fixed-model decomposition}\label{sec:decomp}
+Table~\ref{tab:decomp} lists the steps. Step A is the reported result on one five-fold patient partition (per-fold mean). For step
+B we retrained five models with the original splitter settings and the P0 recipe. For steps C--I we trained 25 models on the P0
+windows of the $5\times5$ design and held them fixed, applying each model to the same held-out patients across test sets. Step D
+pools OOF predictions instead of averaging per-fold scores. Per-fold macro-F1 (steps A--C) averages F1 over the classes present in the fold's labels (step A) or in its labels and
+predictions (steps B--C), with zero for undefined values, so folds with few AFL windows weigh as much as the others. Step E keeps AFL test windows at least 5\,s apart within a record
+(\nAflLab{} $\rightarrow$ \nAflThin{} windows). Step F weights AF test windows by two to emulate a 5-s stride; together, E and F emulate the sampling of the P1
+extraction, so step G checks the emulation rather than adding a new effect. Steps G and H score
+the P1 window extractions with annotation and detector R-peaks, and step I scores the deployed front-end. As a check, the
+retrained models reproduced the stored class decisions of the original fold models exactly on the three test sets for which those
+decisions had been saved.
+
+Because the three front-ends retain different windows, we repeated steps G--I on windows present in all three sets. Windows were
+paired one-to-one (same record and label, no window used twice) when their start times differ by at most 2\,s (at least 80\%
+overlap), and separately when they are identical.
+
+\subsection{Robustness analyses}\label{sec:robust}
+\textit{Nested bootstrap.} In every patient resample, the biases for each test fold were re-selected on the resampled patients of
+the other folds and applied to the resampled patients of that fold. The fold models are not retrained, so these intervals cover
+patient sampling and bias selection but not training variability. Like bootstrap bias-corrected cross-validation (BBC-CV)
+\citep{tsamardinos2018}, the procedure repeats selection inside resampling, but it scores cross-fitted rather than out-of-bag
+patients.
+
+\textit{Fully nested bias selection.} To remove the indirect use of test patients in bias selection, we trained 50 additional
+reference models, one for every repeat and every pair of folds $\{j,k\}$, on the three remaining folds. The bias for test fold $k$
+was then selected on the predictions for fold $j$ of the model trained without $j$ and $k$, pooled over the four choices of $j$, so
+no model involved in selecting the bias for fold $k$ had seen any patient of fold $k$. The biases were applied to the standard OOF
+predictions, and the result was compared with the cross-fitted reference on the same bootstrap resamples. Retraining one standard
+fold model with the reference seed reproduced its stored predictions exactly (identical argmax, mean $|\Delta p|=0$).
+
+\textit{Dominant patient.} In a sensitivity analysis of the evaluation, record 04936 was excluded from scoring and from bias
+selection; the fold models, most of which had been trained with that record, were not retrained. We also report AFL recall for
+each of the seven AFL patients and where false AFL decisions come from.
+
+\textit{Partition check.} We counted the distinct patient partitions produced by the
+scikit-learn \sklearnVersion{} class \texttt{StratifiedGroupKFold} with \texttt{shuffle=True} over \nSeeds{} seeds on both window sets.
+
+\section{Results}
+\subsection{Decomposing an inflated number}
+\begin{table}[t]
+\centering
+\caption{Decomposition of the P0 macro-F1. Steps A--B use the original partition, C uses 25 newly trained fold models, and D--I
+hold those 25 models fixed. Steps A--C: per-fold mean $\pm$ SD across folds; steps D--I: pooled out-of-fold value with 95\%
+patient-bootstrap CI; $\Delta$ relative to the previous step (with 95\% CI for E--I). AFL P/R: AFL precision/recall. AUROC: mean of
+the three one-vs-rest AUROCs. All $\Delta$ values were computed before rounding.}
+\label{tab:decomp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X c c c c c c}
+\toprule
+Step & Evaluation condition & Macro-F1 & $\Delta$ & AFL P & AFL R & AUROC & $\Delta$ AUROC \\
+\midrule
+\JtabelDekomposisi
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\textwidth]{../gambar/dekomposisi.pdf}
+\caption{Macro-F1 of P0 models under successive evaluation conditions (steps as in table~\ref{tab:decomp}; C--I use the same 25
+fold models). Squares: per-fold mean $\pm$ SD; circles: pooled value with 95\% patient-bootstrap CI. The dashed line marks the
+recalibrated reference P2, which uses different models (trained on P1 detector windows) and is shown for orientation only.}
+\label{fig:decomp}
+\end{figure}
+
+Table~\ref{tab:decomp} and figure~\ref{fig:decomp} trace the reported figure. Re-running the original recipe with the original
+splitter settings gave a similar score (\mfB{} vs \mfA), with close agreement across folds. Moving to $5\times5$ patient-level folds
+with newly trained models lowered the fold-averaged score by \adPartition{} and raised the across-fold SD to \sdD. For the 25 models
+in this design, pooling OOF predictions raised macro-F1 by \adPooled{} relative to averaging per-fold scores; the two estimators
+weight the underlying counts differently \citep{forman2010}.
+
+Class-specific test strides inflated the score even with patients fully separated between training and test. Thinning the 1-s
+stride AFL test windows (E) lowered macro-F1 by \adF{} (95\% CI for $\Delta$ \dciF) and halved AFL precision (\aflPE{} to
+\aflPF), while AFL recall changed little (\aflRE{} to \aflRF). Dense AFL windows multiply the true positives of the few AFL
+patients, while the non-AFL windows that contribute false positives are held fixed. Macro AUROC, which does not depend on a
+decision threshold, did not change (\aucE{} to \aucF; $\Delta$ \daucF, 95\% CI \daucciF), and neither did AFL AUROC (\aucAflE{} to
+\aucAflF). One-vs-rest AUROC is not invariant to class proportions in general, because thinning one class changes the ``rest''
+group of the other two; here that effect was negligible, so the F1 change reflects test-set composition at a fixed decision rule
+rather than a change in ranking. Emulating the 5-s AF stride (F) cost another \adG{} ($P=\dpG$; its 95\% CI just reaches zero). The resulting
+score closely matched the P1 extraction with annotation R-peaks (G, difference \dH), and both sets contained \nAflThin{} AFL
+windows.
+
+Switching to the 50\,Hz detector pipeline (H) lowered macro-F1 by \adI{} and AFL recall from \aflRH{} to \aflRI. Switching to the
+original front-end (I) produced the largest drop, \adJ, and lowered AFL precision to \aflPJ. The detector step also lowered macro AUROC slightly (\aucH{} to \aucI; 95\% CI for $\Delta$
+\daucciI), and the front-end step markedly (\aucI{} to \aucJ; \daucciJ; Normal AUROC \aucNormJ), so the front-end degraded
+discrimination itself, not only the decision threshold. The P0 models had been trained on annotation-based windows, so steps H
+and I combine beat-detection error with a shift between training and test inputs.
+
+\begin{table}[t]
+\centering
+\caption{Front-end effects on windows present in all three sets. Coverage: share of detector windows in the subset.
+$\Delta$: change in macro-F1 with 95\% patient-bootstrap CI.}
+\label{tab:matched}
+\small
+\begin{tabularx}{\textwidth}{X c c c}
+\toprule
+Window subset & Coverage & Detector $-$ annotation & Deployed $-$ detector \\
+\midrule
+Each front-end on its own set (table~\ref{tab:decomp}) & 100\% & \dI{} \dciI & \dJ{} \dciJ \\
+Start times within 2\,s & \mcNearCover\% & $-$\mcNearDet{} \mcNearDetCI & $-$\mcNearFe{} \mcNearFeCI \\
+Identical start times & \mcExactCover\% & $-$\mcExactDet{} \mcExactDetCI & $-$\mcExactFe{} \mcExactFeCI \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Both front-end drops persisted on matched windows (table~\ref{tab:matched}). Windows paired within 2\,s covered \mcNearCover\% of
+the detector windows, all 23 patients and \mcNearAfl{} AFL windows from \mcNearAflPat{} of the seven AFL patients, and gave costs
+close to the unmatched values. With identical start times the subset is small (\mcExactAfl{} AFL windows from \mcExactAflPat{} AFL
+patients), so its larger front-end cost should not be read as a better estimate. Windows paired within 2\,s are not identical
+inputs, so this check limits, but does not exclude, a contribution of window selection.
+
+\subsection{A silent partitioning pitfall}\label{sec:pitfall}
+A library setting caused a further problem that produced no warning. With scikit-learn \sklearnVersion,
+\texttt{StratifiedGroupKFold}\allowbreak\texttt{(shuffle=True)} produced only \nPartitions{} distinct patient partition across
+\nSeeds{} seeds on both window sets. After the fix for the bug reported in \citet{sklearn32478}, shuffling only reorders groups whose
+class-distribution spread is exactly tied, which with 23 patients of very different composition almost never happens. ``Repeated''
+cross-validation with different seeds was therefore not repeated. Versions before 1.8 instead shuffled class counts without their
+groups and produced random, unstratified partitions. Our round-robin assignment produced five distinct partitions in five repeats.
+
+\subsection{Architectures and training recipes}\label{sec:recipes}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/forest_jurnal.pdf}
+\caption{Paired difference in macro-F1 between each configuration and the recalibrated reference P2 (MicroTransformer with
+cross-fitted biases), with 95\% patient-bootstrap CIs and $P(\Delta>0)$. All configurations use cross-fitted biases.}
+\label{fig:forest}
+\end{figure}
+
+Figure~\ref{fig:forest} compares \JnConfig{} configurations with the reference (\refMF, 95\% CI \refCI; AFL F1 \refAflF,
+\refAflCI). None was better; \JnWorse{} were worse and \JnNs{} were not distinguishable. With soft class weights, BiGRU-2 was the best model (\mfBigruSoft, $\Delta$ = \dBigruSoft, $P=\pBigruSoft$) and the TCN was worse ($\Delta$ = \dTcnSoft, $P=\pTcnSoft$); with
+full class weights both reached \mfBigruFull{} ($\Delta$ = \dBigruFull{} and \dTcnFull) and were not distinguishable from the
+reference. XGBoost remained worse with full weights (\JmfXgbFull, $\Delta$ = \JdXgbFull).
+
+All \JnResample{} resampling configurations were also worse than the reference: random undersampling reached \JmfUnder{}
+(BiGRU-2; $\Delta$ = \JdUnder, 95\% CI \JciUnder) and \JmfXgbUnder{} (XGBoost; \JdXgbUnder, \JciXgbUnder), random oversampling
+\JmfOver{} (\JdOver, \JciOver) and SMOTE on HRV features \JmfSmote{} (\JdSmote, \JciSmote).
+
+\begin{table}[t]
+\centering
+\caption{Paired recipe comparisons within the same model: each variant against the same model with soft class weights, both
+with cross-fitted biases. $\Delta$: macro-F1 difference with 95\% patient-bootstrap CI.}
+\label{tab:recipes}
+\small
+\begin{tabular}{l l c c}
+\toprule
+Model & Variant vs soft class weights & $\Delta$ macro-F1 & $P(\Delta>0)$ \\
+\midrule
+BiGRU-2 & full class weights & \JprBigruFull{} \JprBigruFullCI & \JprBigruFullP \\
+BiGRU-2 & random oversampling & \JprBigruOver{} \JprBigruOverCI & \JprBigruOverP \\
+BiGRU-2 & random undersampling & \JprBigruUnder{} \JprBigruUnderCI & \JprBigruUnderP \\
+TCN & full class weights & \JprTcnFull{} \JprTcnFullCI & \JprTcnFullP \\
+InceptionTime & full class weights & \JprItFull{} \JprItFullCI & \JprItFullP \\
+XGBoost & full class weights & \JprXgbFull{} \JprXgbFullCI & \JprXgbFullP \\
+XGBoost & SMOTE & \JprXgbSmote{} \JprXgbSmoteCI & \JprXgbSmoteP \\
+XGBoost & random undersampling & \JprXgbUnder{} \JprXgbUnderCI & \JprXgbUnderP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparisons within the same model (table~\ref{tab:recipes}) show that the handling of class imbalance mattered, in a direction
+that depended on the model. For the TCN, full class weights were better than soft weights ($P=\JprTcnFullP$), which is how the TCN
+moved from worse than the reference to not distinguishable; for BiGRU-2 and InceptionTime the weighting made no detectable
+difference. For XGBoost, every form of rebalancing (full weights, SMOTE, undersampling) was better than soft weights, yet all
+remained worse than the reference. For BiGRU-2, both resampling schemes were worse than soft weights; undersampling discarded most
+Normal and AF windows. Resampling adds no patients; with seven AFL patients it repeats or interpolates the same few rhythms.
+
+Adding cross-fitted biases to the original P0 models alone recovered \biasShare\% of the reference's paired macro-F1 improvement
+over P0. The width of the bias grid mattered as well. The revised pipeline (P1) selected biases on a grid of $-3$ to $+3$, but the
+cross-fitted optimal AFL bias relative to Normal lies at \biasAflRange{} (median \biasAflMed). The search therefore hit the
+boundary and compensated by raising the AF bias, which lowered Normal recall to \normalRone{} (reference: \normalRtwo). With
+cross-fitted biases, widening the grid from $[-3,+3]$ to $[-7,+3]$ raised macro-F1 from \gridOld{} to \gridNew; an optimum at the
+grid boundary signals that the grid is too narrow.
+
+\subsection{Per-patient AFL recall}
+\begin{table}[t]
+\centering
+\caption{AFL recall per patient on the P1 detector windows (mean of five repeats). P0: original recipe, argmax decisions. P2:
+reference. Best other: highest recall of the \JnConfig{} configurations of figure~\ref{fig:forest}.}
+\label{tab:patients}
+\small
+\begin{tabular}{l r r c c c}
+\toprule
+Record & AFL windows & Share (\%) & P0 & P2 & Best other \\
+\midrule
+\JtabelPasien
+\bottomrule
+\end{tabular}
+\end{table}
+
+Record 04043 has a single AFL window, so its recall is uninformative. Aggregate AFL metrics hide large differences between the seven AFL patients (table~\ref{tab:patients}). The reference detected
+flutter in 08378 (\recG) and 04908 (\recB) but almost none in 07910 and 08215; none of the \JnConfig{} comparison configurations exceeded \maxRecE{} on 07910 or
+\maxRecF{} on 08215. Record 04936 alone carries \share\% of the \JnAflWin{} AFL windows, so pooled AFL recall is largely the recall
+of one patient. The original recipe P0 had higher AFL recall in every AFL patient, but at a cost: it produced \JfpPzero{} false AFL
+decisions per repeat (\JfpPzeroAf{} on AF and \JfpPzeroNormal{} on Normal windows; \JfpPzeroNoAflPct\% in patients without AFL),
+against \JfpPtwo{} for the reference (\JfpPtwoNoAflPct\% in patients without AFL). The difference between P0 and P2 in AFL F1 is
+therefore mainly a difference in precision.
+
+\subsection{How robust are the comparisons?}
+\begin{table}[t]
+\centering
+\caption{Paired macro-F1 differences of the reference (P2) against the original (P0) and revised (P1) pipelines, with 95\% CI and
+$P(\Delta>0)$.}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c}
+\toprule
+Analysis & P2 $-$ P0 & P2 $-$ P1 \\
+\midrule
+Biases selected once, all patients & \dFixOne{} \ciFixOne{} ($P$=\pFixOne) & \dFixTwo{} \ciFixTwo{} ($P$=\pFixTwo) \\
+Nested bootstrap & \dNestOne{} \ciNestOne{} ($P$=\pNestOne) & \dNestTwo{} \ciNestTwo{} ($P$=\pNestTwo) \\
+Without record 04936 & \dWoOne{} \ciWoOne{} ($P$=\pWoOne) & \dWoTwo{} \ciWoTwo{} ($P$=\pWoTwo) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repeating bias selection within each bootstrap resample left both verdicts unchanged (table~\ref{tab:robust}; P2 vs P1:
+$P=\pNestTwo$ instead of $P=\pFixTwo$). Fully nested bias selection changed the reference macro-F1 from \JnestOld{} to \JnestNew{}
+($\Delta$ = \JnestD, 95\% CI \JnestDCI, $P=\JnestP$) and AFL recall by \JnestAflR{} \JnestAflRCI; AFL recall in 08378 was \JnestRecOld{} with cross-fitted and \JnestRecNew{} with fully nested biases. The nested biases varied more across folds, because they were selected on models trained with
+three instead of four folds, and \JnestBoundary{} of 25 AFL biases reached the lower grid boundary. By the rule of
+section~\ref{sec:recipes} the grid would need widening for those folds; with 23 of 25 folds inside the grid we did not change it.
+Any effect of the indirect use of test patients in cross-fitted bias selection is therefore within $-0.007$ to $+0.011$ macro-F1.
+
+The comparison with the original recipe was less robust. The P2 vs P0 result changed from better with all patients
+($P=\pFixOne$) to not distinguishable without record 04936 ($P=\pWoOne$, 95\% CI for $\Delta$ \ciWoOne). The point estimate grew
+but its interval widened, so the evidence became less certain rather than the advantage smaller.
+
+\section{Discussion}
+The decomposition separates effects that are usually reported together. Moving from a single partition to $5\times5$ folds (with
+newly trained models) changed macro-F1 by \dPartition{}, and pooling instead of averaging per fold changed it by \dPooled; test-set
+construction inflated it by \adWindows{} without any patient leakage; and the 50\,Hz detector and the deployed front-end removed \adI{} and \adJ. Only these last two are properties of the system rather
+than of its evaluation, and the front-end is the only step that lowered AUROC markedly. Under the conditions of its original
+deployment, the recipe that reported \mfA{} scored \mfJ{} (with a different estimator and partition; table~\ref{tab:decomp}).
+
+The stride effect depends on what the evaluation is meant to estimate. A device analyses every recording at a fixed step, so
+the target here is performance on windows sampled uniformly in time, with class prevalence proportional to time in each
+rhythm. Against that target, class-specific test strides are a form of sampling bias in the test distribution \citep{kapoor2023},
+acting through the known dependence of precision and F1 on prevalence \citep{saito2015}. It does not require any overlap between
+training and test patients, so patient-wise splitting, the usual safeguard, does not detect it. Dense windows are useful as data
+augmentation in training, but in a test set they change the class composition and give the patients with dense windows more
+weight. Because the effect appears in F1 but not in AUROC, reporting both helps to separate a change in ranking from a change in
+test-set composition.
+
+For wearable deployment, the 50\,Hz detector pipeline with its quality gate scored only \adI{} below annotated beats (\mcNearDet{}
+on matched windows), while the generic peak finder without filtering or quality gate removed far more. In this project the
+front-end needed validation more than the classifier did. Evaluations that use reference beat annotations, as most AFDB studies do,
+describe a classifier under ideal beat detection and should not be read as the performance of a device.
+
+Among model configurations, none outperformed the reference; \JnWorse{} were worse and \JnNs{} could not be distinguished from it
+with 23 patients. The latter is not evidence of equivalence: CIs remain wide (e.g.\ AFL F1 \refAflCI), and only large differences are detectable \citep{varoquaux2018}. The comparison is conditional on the trained fold models, and the paired recipe tests point to the training recipe as much as to the architecture: full class weights moved the TCN
+from worse to not distinguishable, rebalancing improved XGBoost, and resampling harmed BiGRU-2. Recipes (class weights, bias calibration) should therefore be fixed and
+reported before claims about architectures are made.
+
+The per-patient results show what a seven-patient AFL class can and cannot support. Two of the seven AFL patients were essentially
+undetected by every comparison configuration (P0, at the cost of many false alarms, reached \JrecPzeroSeven{} on 07910), and one patient dominated the AFL windows, so a ``better'' verdict can rest on a single
+recording. The original recipe's higher AFL recall came with \JfpRatio{} times as many false AFL decisions, nearly half of them in
+patients who never had flutter. Reporting per-patient recall and the origin of false positives makes such trade-offs visible.
+
+\begin{table}[t]
+\centering
+\caption{Checklist for RR-interval AF/AFL evaluations, each item linked to a failure observed in this study.}
+\label{tab:check}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+& Item & Failure observed here \\
+\midrule
+1 & Split by patient; check that seed-repeated splits are actually distinct and report the library version. & One partition for
+all seeds (section~\ref{sec:pitfall}). \\
+2 & Build test windows with one stride rule for all classes and state how rejected windows shift it; keep denser strides for
+training data only. & AFL precision halved by stride alone (step E). \\
+3 & State whether metrics are pooled or fold-averaged; prefer pooled counts. & \adPooled{} between estimators (step D). \\
+4 & Report patient-bootstrap CIs and paired comparisons on identical resamples. & CIs of AFL F1 span more than half the scale. \\
+5 & Select decision biases cross-fit or nested; check optima at grid boundaries; repeat selection inside the bootstrap. & Narrow
+grid lowered Normal recall to \normalRone. \\
+6 & Report per-patient AFL recall, origin of false positives and a leave-dominant-patient-out analysis. & Verdict changed without
+04936. \\
+7 & Evaluate with the front-end that will be deployed, not only with reference annotations. & Macro-F1 \mfJ{} with the deployed
+front-end (step I). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:check} condenses these lessons into a checklist that complements earlier recommendations for AF detectors
+\citep{butkuviene2021} and the TRIPOD+AI reporting guideline \citep{collins2024tripodai}. Most items cost little: they require
+reporting choices that are already made, not new experiments.
+
+\subsection{Limitations}
+AFDB is small (23 patients; AFL in seven, \share\% of AFL windows from one record) and consists of Holter recordings; all findings
+concern one database and RR-only inputs, and the comparisons say nothing about waveform-based models. The stepwise differences
+follow one development history and may depend on the order of changes. The decomposition uses retrained P0 models, and step F
+emulates a 5-s AF stride by weighting. Steps G--I score each front-end on its own window set; the matched-window check pairs
+windows within 2\,s rather than re-extracting all front-ends on one grid, and its identical-start subset covers few AFL patients.
+We did not compute beat-detection metrics (sensitivity, positive predictivity, timing error) for the two front-ends, and the
+automated \texttt{.qrs} annotations used as reference beats are uncorrected in 21 records. The comparison configurations were not
+pre-registered, and the full-weight and resampling variants were added after earlier results were seen. The fully nested analysis
+re-selects only the decision biases, using models trained on three folds; it does not retrain the
+reference inside an outer loop, and the nested bootstrap was not repeated for it. CIs do not include training variability, and the
+analysis without record 04936 reuses models trained with it. Behaviour outside the conditions represented in AFDB, notably sinus
+tachycardia, is the subject of the companion study \citep{anon_paper2j}.
+
+\section{Conclusion}
+In a fixed set of 25 fold models, aligning test-window strides lowered pooled macro-F1 from \mfE{} to \mfG{} without any patient
+leakage, and the originally deployed front-end lowered it to \mfJ. None of \JnConfig{} configurations of architecture, class
+weighting and resampling outperformed the recalibrated MicroTransformer, and fully nested bias selection left its score unchanged.
+The advantage over the original recipe became indistinguishable when the dominant AFL record was excluded. Reporting the metric
+estimator, test-window construction, patient-level uncertainty, per-patient AFL recall and the deployed front-end would make AFDB
+results comparable.
+
+\section*{Data availability statement}
+AFDB is publicly available from PhysioNet (Open Data Commons Attribution License). The code for window extraction, the 50\,Hz beat
+detector and quality gate, model training with all configurations and hyperparameters, the patient fold assignments and the
+scripts that generate every table and figure from cached predictions will be released upon acceptance.
+
+\section*{Declaration of generative AI use}
+During this work the author used Claude (Anthropic), through the Claude Code tool, to write and run analysis code, to search for and
+check references, and to draft and revise the manuscript text, including checking the consistency of the reported results. ChatGPT
+(OpenAI) was used to obtain a critical review of an earlier draft. All analyses run from code reviewed by the author; every number in
+the manuscript is generated from cached results by scripts that check it against earlier outputs; and each reference was verified
+against its source. The research questions, methodological choices, interpretation of results and conclusions were determined by
+the author, who reviewed and edited all outputs and takes full responsibility for the content of the manuscript.
+
+\bibliographystyle{plainnat}
+\bibliography{refs,refs_tambahan}
+
+\end{document}

@@ -1,0 +1,97 @@
+% Dibuat otomatis oleh jurnal/angka_jurnal.py dari cache. Jangan diedit manual.
+\newcommand{\JnConfig}{17}
+\newcommand{\JnWorse}{11}
+\newcommand{\JnNs}{6}
+\newcommand{\JnResample}{4}
+\newcommand{\JnResampleWorse}{4}
+\newcommand{\JmfUnder}{\ensuremath{0.599}}
+\newcommand{\JdUnder}{$-$0.233}
+\newcommand{\JciUnder}{[$-$0.382, $-$0.130]}
+\newcommand{\JpUnder}{0.000}
+\newcommand{\JmfOver}{\ensuremath{0.776}}
+\newcommand{\JdOver}{$-$0.056}
+\newcommand{\JciOver}{[$-$0.125, $-$0.008]}
+\newcommand{\JpOver}{0.011}
+\newcommand{\JmfXgbUnder}{\ensuremath{0.794}}
+\newcommand{\JdXgbUnder}{$-$0.038}
+\newcommand{\JciXgbUnder}{[$-$0.083, $-$0.011]}
+\newcommand{\JpXgbUnder}{0.001}
+\newcommand{\JmfSmote}{\ensuremath{0.743}}
+\newcommand{\JdSmote}{$-$0.089}
+\newcommand{\JciSmote}{[$-$0.254, $-$0.013]}
+\newcommand{\JpSmote}{0.003}
+\newcommand{\JtabelDekomposisi}{
+A & Reported in the original development run: one five-fold partition, per-fold mean, P0 windows & \mfA{} $\pm$ \sdA & -- & -- & -- & -- & -- \\
+B & Re-run, same partition and recipe & \mfB{} $\pm$ \sdB & $+$0.002 & -- & -- & -- & -- \\
+C & 5$\times$5 patient-level folds, per-fold mean & \mfD{} $\pm$ \sdD & \dPartition & -- & -- & -- & -- \\
+D & Pooled out-of-fold predictions, P0 windows & \mfE{} \ciE & \dPooled & \aflPE & \aflRE & \aucE & -- \\
+E & AFL test windows thinned from 1-s to $\geq$5-s stride & \mfF{} \ciF & \dF{} \dciF & \aflPF & \aflRF & \aucF & \daucF \\
+F & AF test windows weighted $\times$2 (emulates 5-s stride) & \mfG{} \ciG & \dG{} \dciG & \aflPG & \aflRG & \aucG & \daucG \\
+G & P1 window extraction, annotation R-peaks (250\,Hz) & \mfH{} \ciH & \dH{} \dciH & \aflPH & \aflRH & \aucH & \daucH \\
+H & P1 window extraction, 50\,Hz detector R-peaks & \mfI{} \ciI & \dI{} \dciI & \aflPI & \aflRI & \aucI & \daucI \\
+I & Originally deployed peak-finding front-end, no quality gate & \mfJ{} \ciJ & \dJ{} \dciJ & \aflPJ & \aflRJ & \aucJ & \daucJ \\
+}
+\newcommand{\JprBigruOver}{$-$0.045}
+\newcommand{\JprBigruOverCI}{[$-$0.075, $-$0.022]}
+\newcommand{\JprBigruOverP}{0.00}
+\newcommand{\JprBigruUnder}{$-$0.223}
+\newcommand{\JprBigruUnderCI}{[$-$0.332, $-$0.138]}
+\newcommand{\JprBigruUnderP}{0.00}
+\newcommand{\JprBigruFull}{$+$0.008}
+\newcommand{\JprBigruFullCI}{[$-$0.021, 0.068]}
+\newcommand{\JprBigruFullP}{0.65}
+\newcommand{\JprTcnFull}{$+$0.078}
+\newcommand{\JprTcnFullCI}{[0.000, 0.259]}
+\newcommand{\JprTcnFullP}{0.98}
+\newcommand{\JprItFull}{$-$0.001}
+\newcommand{\JprItFullCI}{[$-$0.012, 0.056]}
+\newcommand{\JprItFullP}{0.53}
+\newcommand{\JprXgbSmote}{$+$0.013}
+\newcommand{\JprXgbSmoteCI}{[0.001, 0.017]}
+\newcommand{\JprXgbSmoteP}{0.98}
+\newcommand{\JprXgbUnder}{$+$0.063}
+\newcommand{\JprXgbUnderCI}{[0.004, 0.182]}
+\newcommand{\JprXgbUnderP}{0.98}
+\newcommand{\JprXgbFull}{$+$0.013}
+\newcommand{\JprXgbFullCI}{[$-$0.001, 0.029]}
+\newcommand{\JprXgbFullP}{0.97}
+\newcommand{\JmfXgbFull}{\ensuremath{0.744}}
+\newcommand{\JdXgbFull}{$-$0.088}
+\newcommand{\JtabelPasien}{
+04043 & 1 & 0.1 & 1.00 & 0.40 & 1.00 \\
+04908 & 46 & 4.0 & 1.00 & 0.92 & 1.00 \\
+04936 & 673 & 58.4 & 0.67 & 0.51 & 0.62 \\
+06426 & 21 & 1.8 & 0.73 & 0.17 & 0.41 \\
+07910 & 96 & 8.3 & 0.21 & 0.00 & 0.04 \\
+08215 & 9 & 0.8 & 0.04 & 0.00 & 0.00 \\
+08378 & 306 & 26.6 & 1.00 & 0.96 & 1.00 \\
+}
+\newcommand{\JrecPzeroSeven}{0.21}
+\newcommand{\JnAflWin}{1,152}
+\newcommand{\JfpPzero}{2,240}
+\newcommand{\JfpPzeroNormal}{521}
+\newcommand{\JfpPzeroAf}{1,719}
+\newcommand{\JfpPzeroNoAfl}{1,059}
+\newcommand{\JfpPtwo}{274}
+\newcommand{\JfpPtwoNormal}{55}
+\newcommand{\JfpPtwoAf}{219}
+\newcommand{\JfpPtwoNoAfl}{25}
+\newcommand{\JfpRatio}{8}
+\newcommand{\JfpPzeroNoAflPct}{47}
+\newcommand{\JfpPtwoNoAflPct}{9}
+\newcommand{\JnestOld}{\ensuremath{0.832}}
+\newcommand{\JnestNew}{\ensuremath{0.830}}
+\newcommand{\JnestNewCI}{[0.68, 0.92]}
+\newcommand{\JnestD}{$-$0.002}
+\newcommand{\JnestDCI}{[$-$0.007, 0.011]}
+\newcommand{\JnestP}{0.39}
+\newcommand{\JnestAflR}{$-$0.020}
+\newcommand{\JnestAflRCI}{[$-$0.035, 0.027]}
+\newcommand{\JnestBoundary}{2}
+\newcommand{\JnestRecOld}{0.96}
+\newcommand{\JnestRecNew}{0.96}
+\newcommand{\JnestFlutterOld}{100}
+\newcommand{\JnestFlutterNew}{100}
+\newcommand{\JparamBiGRU}{7,172}
+\newcommand{\JparamTCN}{22,659}
+\newcommand{\JparamInceptionTime}{41,859}

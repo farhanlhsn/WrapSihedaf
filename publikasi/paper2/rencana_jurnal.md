@@ -270,3 +270,9 @@ Rencana awal:
 | Reviewer mempertanyakan praregistrasi internal | Tulis apa adanya: rancangan dikunci dengan hash SHA-256 di log internal, bukan registri publik |
 | Label eksternal tidak sama dengan AFDB (Ningbo AFL, Georgia label per rekaman) | Laporkan per sumber; cek detak dan CV per label seperti v8/v10 |
 | Waktu review lama | Preprint arXiv boleh untuk PMEA dan Elsevier; tidak bentrok dengan review |
+
+## Pembaruan 2 Desember 2026
+
+Paper 1 akan dikirim ke *Physiological Measurement* (lihat `../paper1/jurnal/`). Karena itu, bila HISS menolak paper 2,
+cadangannya pindah ke **BSPC**, supaya kedua naskah tidak berada di PMEA bersamaan. Versi PMEA paper 2 (`jurnal/`) tetap disimpan
+sebagai bahan.
