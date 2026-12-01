@@ -5814,5 +5814,36 @@
     "n_afl": 846
    }
   }
+ },
+ "ukuran": {
+  "MicroTransformer": 8739,
+  "ResNet1D": 107011,
+  "BiGRU": 7172,
+  "minirocket": {
+   "fitur": 2016,
+   "konvergen": true,
+   "n_latih": [
+    82012,
+    46765,
+    1143
+   ]
+  },
+  "svm": {
+   "komponen": 2000,
+   "konvergen": true,
+   "n_latih": [
+    82012,
+    46765,
+    1143
+   ]
+  },
+  "xgboost": {
+   "pohon": 400,
+   "n_latih": [
+    82012,
+    46765,
+    1143
+   ]
+  }
  }
 }

@@ -79,11 +79,23 @@ def kumpulkan():
                         "\\Wdep: originally deployed peak finder, no quality gate")):
         assert lama in tabel, lama
         tabel = tabel.replace(lama, baru)
+    # jumlah parameter model DL v3 (arsitektur dari v2_revisi, diimpor); BiGRU v11 harus sama dengan BiGRUAttention v3
+    sys.path[:0] = [str(ROOT / "v2_revisi")]
+    from sihedaf_models import build_model
+    ukuran = {}
+    for nama, kw in (("MicroTransformer", dict(input_dim=2, d_model=32, nhead=2, dim_ff=64, num_classes=3, dropout=0.1)),
+                     ("ResNet1D", dict(input_dim=2, num_classes=3)), ("BiGRU", dict(input_dim=2, hidden=32, num_classes=3))):
+        arsi = {"ResNet1D": "MaskedResNet1D", "BiGRU": "BiGRUAttention"}.get(nama, nama)
+        ukuran[nama] = int(sum(p.numel() for p in build_model(arsi, **kw).parameters()))
+    assert ukuran["MicroTransformer"] == 8739
+    assert ukuran["BiGRU"] == A1.load("cache/v11/bigru/bawaan/ringkasan.json")["info"]["parameter"]
+    for m_ in ("minirocket", "svm", "xgboost"):
+        ukuran[m_] = A1.load(f"cache/v11/{m_}/bawaan/ringkasan.json")["info"]
     cepat = A1.load("cache/publikasi/paper1_jurnal/analisis_cepat.json")      # analisis_cepat.py
     detak = A1.load("cache/publikasi/paper1_jurnal/deteksi_detak.json")       # deteksi_detak.py
     assert len(detak["rekaman"]) == A["n_pasien"]
     return dict(A=A, model=model, afl=dict(p0=p0, p2=p2, terbaik=terbaik, palsu=palsu), v18=v18, param=param,
-                banding=banding, tabel=tabel, detak=detak, cepat=cepat)
+                banding=banding, tabel=tabel, detak=detak, cepat=cepat, ukuran=ukuran)
 
 
 def tulis_tex(J):
@@ -215,10 +227,17 @@ def tulis_tex(J):
     m["JtabelLopo"] = "\n" + "\n".join(rows) + "\n"
     m["JlopoUbah"] = ", ".join(ubah) if ubah else "none"
     m["JnLopoUbah"] = str(len(ubah))
+    m["JnLopoUbahWord"] = ("none", "one", "two", "three", "four", "five", "six", "seven")[len(ubah)]
     pu = [C["lopo"][p]["pairs_v31_minus"]["v1"][3] for p in ubah]
     lo, hi = f"{min(pu):.2f}", f"{max(pu):.2f}"
     m["JlopoPrange"] = lo if lo == hi else f"{lo}--{hi}"
     assert all(A1.vonis(C["lopo"][p]["pairs_v31_minus"]["v2_prod"][3]) == "better" for p in A1.AFL_PATIENTS)
+    # daya uji: lebar CI berpasangan semua konfigurasi vs referensi
+    hw = sorted((x["hi"] - x["lo"]) / 2 for x in mods)
+    m["JhwMin"], m["JhwMax"], m["JhwMed"] = n(hw[0]), n(hw[-1]), n(float(np.median(hw)))
+    # ukuran model (Lampiran A)
+    P = J["ukuran"]
+    m["JparamResNet"] = f"{P['ResNet1D']:,}"
     lines = ["% Dibuat otomatis oleh jurnal/angka_jurnal.py dari cache. Jangan diedit manual."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     (HERE / "angka_jurnal.tex").write_text("\n".join(lines) + "\n")

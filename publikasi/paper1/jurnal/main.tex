@@ -42,21 +42,20 @@ flutter classification}
 
 \begin{abstract}
 \noindent\textit{Objective.} Reported performance of RR-interval classifiers for atrial fibrillation (AF) and atrial flutter (AFL)
-on the MIT-BIH Atrial Fibrillation Database (AFDB, 23 patients) is hard to compare because evaluation choices vary. We quantified how much each choice changes the score of the same trained models and how robust model comparisons are.
-\textit{Approach.} After reproducing a reported macro-F1 of \mfA{} on one five-fold patient partition, we trained 25 fold models in
-$5\times5$ patient-level cross-validation, held them fixed, and changed one evaluation condition at a time: metric aggregation,
-test-window stride, R-peak source and front-end. We compared \JnConfig{} configurations of
-architecture, class weighting and resampling with a recalibrated reference in paired patient-bootstrap tests, with nested
-bootstrap, fully nested bias selection and leave-one-AFL-patient-out checks.
-\textit{Main results.} Aligning test-window strides lowered pooled macro-F1 from \mfE{} to \mfG{} without any patient leakage:
-thinning densely sampled AFL test windows halved AFL precision while the macro-averaged area under the ROC curve did not change.
-The 50\,Hz detector pipeline cost \adI{}, and the originally deployed peak-finding front-end (beat sensitivity \JseFe) lowered macro-F1 to \mfJ{} and degraded discrimination far more than any other step (macro AUROC \aucI{} to \aucJ). None of the \JnConfig{} configurations outperformed
-the reference (\refMF); \JnWorse{} were worse, including all \JnResample{} resampling configurations, and within-model tests showed that the handling of
-class imbalance changed results in a model-dependent direction. Fully nested bias selection
-changed the reference by \JnestD{} (95\% CI \JnestDCI). The reference's advantage over the original recipe became
-indistinguishable when any one of \JnLopoUbah{} of the seven AFL patients was excluded, while the advantage over the revised pipeline always held.
-\textit{Significance.} On AFDB, test-window construction changed a reported score as much as switching between many of the
-models, and the deployed front-end changed it far more. We provide a seven-item reporting checklist.
+on the MIT-BIH Atrial Fibrillation Database (AFDB, 23 patients) is hard to compare because evaluation choices vary. We quantified
+how much these choices change the scores of fixed trained models, and how robust model comparisons are.
+\textit{Approach.} After reproducing a reported macro-F1 of \mfA, we held 25 fold models from $5\times5$ patient-level
+cross-validation fixed and changed one evaluation condition at a time: metric aggregation, test-window stride, R-peak source and
+front-end. We compared \JnConfig{} configurations of architecture, class weighting and resampling with a recalibrated reference in
+paired patient-bootstrap tests, including fully nested bias selection and leave-one-patient-out checks.
+\textit{Main results.} Aligning test-window strides lowered pooled macro-F1 from \mfE{} to \mfG{} without patient leakage, while
+per-class sensitivity and specificity changed by at most \JsespMaxE. A 50\,Hz detector cost \adI; the originally deployed peak
+finder, with beat sensitivity \JseFe, lowered macro-F1 to \mfJ{} and was the only step that markedly degraded discrimination. None
+of the \JnConfig{} configurations outperformed the reference (\refMF); \JnWorse{} were worse, and the effect of class-imbalance
+handling depended on the model. Fully nested bias selection changed the reference by \JnestD. Its advantage over the original
+recipe became indistinguishable when any one of \JnLopoUbahWord{} of the seven AFL patients was excluded.
+\textit{Significance.} On AFDB, test-window construction changed a reported score as much as switching between models, and the
+front-end changed it far more. We provide a seven-item reporting checklist.
 \end{abstract}
 
 \noindent\textbf{Keywords:} atrial fibrillation, atrial flutter, RR interval, evaluation methodology, data leakage,
@@ -89,7 +88,7 @@ those comparisons depend on a single patient and on how decision thresholds are 
 \begin{itemize}
 \item a fixed-model decomposition of an inflated AFDB score into partitioning, metric aggregation, test-window construction,
 R-peak source and front-end effects, including a check on matched windows;
-\item a paired comparison of \JnConfig{} configurations (nine RR-interval models, class weighting and resampling within training
+\item a paired comparison of \JnConfig{} configurations (eight RR-interval model types, class weighting and resampling within training
 folds) against the reference, in which none was better, with paired recipe-vs-recipe tests showing that the handling of class
 imbalance changed results as much as the architecture, in a model-dependent direction;
 \item robustness analyses of the comparisons: a nested bootstrap, fully nested selection of decision biases, per-patient AFL recall
@@ -106,8 +105,9 @@ The inter-patient paradigm for ECG classification was established for beat class
 that the specificity of a detector fell markedly once patients were separated. \citet{domazetoski2022} reported that AFL
 sensitivity dropped from 71\% to 5.4\% when a random split was replaced by a patient split. \citet{illarionov2018} showed that
 intra-patient AFDB splits saturate with little training data, and \citet{seo2021} reported large accuracy losses across databases.
-Classic RR-based AF detectors use RR irregularity statistics or entropy \citep{tateno2001,lake2011,petrenas2015}, and
-RR-based three-class AF/AFL classifiers exist \citep{ivanovic2019,faust2021}; all are evaluated on AFDB with few AFL patients.
+Classic RR-based AF detectors use RR irregularity statistics or entropy \citep{tateno2001,lake2011,petrenas2015},
+deep RR-interval detectors have been trained on AFDB \citep{faust2018lstm,andersen2019}, and RR-based three-class AF/AFL
+classifiers exist \citep{ivanovic2019,faust2021}; all are evaluated on AFDB with few AFL patients.
 
 Leakage is broader than patient overlap. \citet{kapoor2023} catalogue leakage types in machine-learning-based science, including
 sampling bias in the test distribution, and overlapping windows have been shown to inflate results in activity recognition and
@@ -115,7 +115,9 @@ electroencephalography \citep{dehghani2019,brookshire2024}. \citet{forman2010} s
 compared with pooling counts across folds. Post-hoc selection of thresholds or hyperparameters should be repeated inside the
 resampling procedure \citep{cawley2010,tsamardinos2018}, and data clustered by patient call for a patient-level bootstrap
 \citep{rutter2000}. With small samples, cross-validation estimates carry large error bars \citep{varoquaux2018}, and
-precision and F1 depend on class prevalence whereas ROC curves do not \citep{saito2015}.
+precision and F1 depend on class prevalence whereas ROC curves do not \citep{saito2015}. Comparisons of classifiers have dedicated
+frequentist and Bayesian procedures \citep{demsar2006,benavoli2017}, and benchmark conclusions also depend on training variance
+\citep{bouthillier2021}.
 
 Front-end quality matters as well. RR-based AF detection degrades with noise and R-peak errors \citep{oster2015}, and 50\,Hz
 sampling is borderline for interval timing \citep{ellis2015,kwon2018}. Benchmarks of many ECG architectures often find differences
@@ -171,11 +173,12 @@ class-weighted cross-entropy, AdamW (learning rate $10^{-3}$, weight decay $10^{
 decay, using argmax decisions. Class weights were full inverse class frequencies. The P1 and P2 pipelines use the same
 architecture and recipe trained on \Wdet, so the reference uses full class weights.
 
-For comparison we trained nine further models (eight model types, with two BiGRU implementations), all on \Wdet. A first screening run used full
+For comparison we trained eight further model types, all on \Wdet{} (sizes in appendix table~\ref{tab:sizes}). A first screening run used full
 inverse-frequency class weights for LightGBM \citep{ke2017lightgbm} on 16 heart-rate-variability (HRV) features (time-domain,
 Poincar\'e and entropy statistics of the window), a masked one-dimensional ResNet (ResNet1D) \citep{he2016resnet} and a
-bidirectional gated recurrent unit with attention (BiGRU-1) \citep{schuster1997brnn,cho2014gru}. The later models were a second
-BiGRU implementation (BiGRU-2, \JparamBiGRU{} parameters), a temporal convolutional network (TCN, \JparamTCN{} parameters)
+bidirectional gated recurrent unit with attention (BiGRU) \citep{schuster1997brnn,cho2014gru}, here called BiGRU-1. The later
+comparison retrained the same BiGRU architecture (\JparamBiGRU{} parameters) in a common training framework (BiGRU-2), together
+with a temporal convolutional network (TCN, \JparamTCN{} parameters)
 \citep{bai2018tcn}, InceptionTime (\JparamInceptionTime{} parameters) \citep{ismailfawaz2020inceptiontime}, MiniRocket
 \citep{dempster2021minirocket} with logistic regression, XGBoost \citep{chen2016xgboost} on the HRV features, and a
 radial-basis-function (RBF) support vector machine (SVM) \citep{cortes1995svm} with a Nystr\"om approximation
@@ -245,7 +248,7 @@ predictions, and the result was compared with the cross-fitted reference on the 
 fold model with the reference seed reproduced its stored predictions exactly (identical argmax, mean $|\Delta p|=0$).
 
 \textit{Beat detection.} To separate beat-detection errors from classification effects, we scored both front-ends against the
-reference beat annotations used for \Wdense{} and \Wann, in the style of ANSI/AAMI EC57: one-to-one matching within
+reference beat annotations used for \Wdense{} and \Wann, in the style of ANSI/AAMI EC57 \citep{aami2012ec57}: one-to-one matching within
 150\,ms, sensitivity (Se) and positive predictivity (+P) over all beats inside Normal, AF and AFL segments, and the SD of the timing
 error of matched beats after removing each record's median offset. The 50\,Hz detector was run on each whole record. The deployed
 front-end works on single 10-s windows, so we applied it to consecutive non-overlapping 10-s windows, a subset of its 5-s grid.
@@ -525,7 +528,9 @@ front-end needed validation more than the classifier did. Evaluations that use r
 describe a classifier under ideal beat detection and should not be read as the performance of a device.
 
 Among model configurations, none outperformed the reference; \JnWorse{} were worse and \JnNs{} could not be distinguished from it
-with 23 patients. The latter is not evidence of equivalence: CIs remain wide (e.g.\ AFL F1 \refAflCI), and only large differences are detectable \citep{varoquaux2018}. The comparison is conditional on the trained fold models, and the paired recipe tests point to the training recipe as much as to the architecture: full class weights moved the TCN
+with 23 patients. The latter is not evidence of equivalence: CIs remain wide (e.g.\ AFL F1 \refAflCI), and only large differences are detectable \citep{varoquaux2018}: the half-widths of the paired 95\% CIs against the reference
+ranged from \JhwMin{} to \JhwMax{} (median \JhwMed), so differences in macro-F1 smaller than about \JhwMed{} would usually not be
+distinguishable from zero. The comparison is conditional on the trained fold models, and the paired recipe tests point to the training recipe as much as to the architecture: full class weights moved the TCN
 from worse to not distinguishable, rebalancing improved XGBoost, and resampling harmed BiGRU-2. Recipes (class weights, bias calibration) should therefore be fixed and
 reported before claims about architectures are made.
 
@@ -573,7 +578,7 @@ Beat-detection metrics use as reference the automated \texttt{.qrs} annotations,
 deployed front-end was scored on non-overlapping windows rather than on its full 5-s grid. The comparison configurations were not
 pre-registered, and the full-weight and resampling variants were added after earlier results were seen. The fully nested analysis
 re-selects only the decision biases, using models trained on three folds; it does not retrain the
-reference inside an outer loop, and the nested bootstrap was not repeated for it. CIs do not include training variability, and the leave-one-patient-out analyses reuse models trained with the excluded patient. Behaviour outside the conditions represented in AFDB, notably sinus
+reference inside an outer loop, and the nested bootstrap was not repeated for it. CIs do not include training variability \citep{bouthillier2021}, and the leave-one-patient-out analyses reuse models trained with the excluded patient. Behaviour outside the conditions represented in AFDB, notably sinus
 tachycardia, is the subject of the companion study \citep{anon_paper2j}.
 
 \section{Conclusion}
@@ -599,5 +604,34 @@ the author, who reviewed and edited all outputs and takes full responsibility fo
 
 \bibliographystyle{plainnat}
 \bibliography{refs,refs_tambahan}
+
+\clearpage
+\appendix
+\section*{Appendix A. Model sizes}
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+\begin{table}[h]
+\centering
+\caption{Size of the classifiers. All deep models take up to 30 RR intervals and their first differences per window; LightGBM,
+XGBoost and the SVM take 16 HRV features. Deep models: AdamW, cosine schedule, 30 epochs, batch size 256, learning rate $10^{-3}$,
+weight decay $10^{-4}$.}
+\label{tab:sizes}
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
+\toprule
+Model & Used in & Size \\
+\midrule
+MicroTransformer & P0, P1, P2 & 8{,}739 parameters ($d_\text{model}=32$, two heads, feed-forward width 64) \\
+ResNet1D & screening & \JparamResNet{} parameters \\
+BiGRU with attention & BiGRU-1, BiGRU-2 & \JparamBiGRU{} parameters (hidden size 32) \\
+TCN & comparison & \JparamTCN{} parameters \\
+InceptionTime & comparison & \JparamInceptionTime{} parameters \\
+MiniRocket + logistic regression & comparison & 2{,}016 features; 6{,}051 regression weights \\
+LightGBM & screening & 400 boosting rounds (one tree per class and round), up to 31 leaves per tree \\
+XGBoost & comparison & 400 boosting rounds (one tree per class and round), depth up to 6 \\
+RBF SVM (Nystr\"om) & comparison & 2{,}000 Nystr\"om components; 6{,}003 linear weights \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \end{document}

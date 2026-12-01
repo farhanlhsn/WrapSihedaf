@@ -13,7 +13,7 @@ Draf konferensi (`../main.tex`, 6 halaman IEEE) tetap disimpan sebagai sumber da
 | `refs_tambahan.bib` | `anon_paper2j` (paper 2, under review) dan rujukan baru versi jurnal (DOI dicek di CrossRef) |
 | `latexmkrc` | Bib dicari di folder ini dan di `..` (`refs.bib`) |
 | `pernyataan_submisi.md` | Teks etik, AI, cover letter, dan daftar periksa untuk sistem submisi IOP |
-| `paper1_jurnal_draft.pdf` | Hasil kompilasi terakhir (21 halaman) |
+| `paper1_jurnal_draft.pdf` | Hasil kompilasi terakhir (22 halaman) |
 | `deteksi_detak.py` | Metrik deteksi detak gaya EC57 kedua front-end → `cache/publikasi/paper1_jurnal/deteksi_detak.json` |
 | `analisis_cepat.py` | Urutan pooling, Se/Sp per kelas langkah stride, leave-one-AFL-patient-out → `analisis_cepat.json` |
 | `banding_resep.py` | Banding berpasangan resep vs resep pada model yang sama → `cache/publikasi/paper1_jurnal/banding_resep.json` (jalankan sebelum `angka_jurnal.py`) |
@@ -120,17 +120,32 @@ Kompilasi: 21 halaman, abstrak ±300 kata, tanpa warning. Halaman 1, 7, 9, 10, d
 - `../main.tex`, `../angka.tex`, `../angka.py`, `../gambar/`, dan paper 2 tidak diubah.
 - Kompilasi: 20 halaman, tanpa warning. Halaman 4, 5, 8, dan 9 dirender dan dilihat.
 
+**Butir kecil (2 Desember 2026).**
+- **Lampiran A (Tabel A1): ukuran semua model.** Jumlah parameter model DL dihitung dari arsitektur v2 dan di-`assert` sama dengan
+  cache. ResNet1D berukuran 107.011 parameter.
+- **BiGRU-1 dan BiGRU-2 ternyata arsitektur yang sama** (`BiGRUAttention` v2, 7.172 parameter). v11 mengimpornya, tidak menulis
+  ulang. Kalimat "a second BiGRU implementation" diganti: BiGRU-2 adalah arsitektur yang sama yang dilatih ulang di kerangka v11.
+  Begitu pula "nine models" → "eight model types".
+- **Kalimat daya uji:** setengah lebar CI berpasangan 0,012–0,135 (median 0,059), jadi selisih macro-F1 di bawah ±0,06 biasanya
+  tidak terbedakan.
+- **Rujukan reviewer:**
+  - Faust 2018 dan Andersen 2019 (DOI dicek di CrossRef);
+  - Demšar 2006 dan Benavoli 2017 (dicek di halaman JMLR);
+  - Bouthillier 2021 (dicek di API arXiv);
+  - standar ANSI/AAMI EC57:2012.
+- **Pedoman PMEA:** abstrak terstruktur **maks. 250 kata** (sebelumnya ±300, kini ±240); *research paper* normalnya ≤ 8.000 kata
+  (isi Pendahuluan s.d. Kesimpulan ±6.700 kata); sitasi Harvard. Akronim tak terdefinisi (AUROC) dibuang dari abstrak.
+
+Kompilasi: 22 halaman, tanpa warning. Halaman 1, 5, 15, dan 22 dirender dan dilihat.
+
 Masih belum dikerjakan:
 
 - daftar periksa TRIPOD+AI (opsional, sebagai lampiran);
 - repositori kode anonim (keputusan pemilik repo);
-- jumlah parameter semua model;
-- pernyataan daya uji;
-- rujukan tambahan yang disebut reviewer (Faust 2018, Andersen 2019, Demšar, Benavoli, Bouthillier, standar EC57).
 
 ## Belum
 
 - Pemilik repo membaca naskah dari awal. Gaya bahasa belum dipoles.
 - Isi pernyataan etik (lihat `pernyataan_submisi.md`).
 - Keputusan rilis kode (sekarang tertulis "upon acceptance").
-- Cek ulang batas abstrak dan format di halaman *author guidelines* PMEA sebelum submit.
+- Cek terakhir *author guidelines* PMEA tepat sebelum submit (batas abstrak 250 kata dan ≤ 8.000 kata sudah dicek 2 Desember 2026).

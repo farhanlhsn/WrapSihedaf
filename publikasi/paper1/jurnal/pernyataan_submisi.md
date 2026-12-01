@@ -37,7 +37,9 @@ ChatGPT untuk review draf konferensi). Sesuaikan bila ada pemakaian lain.
 - [ ] Nama, afiliasi, ORCID, dan email korespondensi diisi di sistem (bukan di PDF).
 - [ ] Pernyataan etik (butir 1).
 - [ ] Keputusan rilis kode (repositori anonim saat submisi, atau setelah diterima).
-- [ ] Cek *author guidelines* PMEA: batas kata abstrak, format referensi, gambar terpisah atau tidak.
+- [x] *Author guidelines* PMEA (dicek 2 Desember 2026): abstrak terstruktur ≤ 250 kata (kini ±240), *research paper* ≤ ±8.000
+      kata (isi ±6.700), sitasi Harvard. Pedoman SAGER (seks/gender) tidak relevan: data publik tanpa analisis per jenis kelamin.
+- [ ] Cek terakhir apakah gambar harus diunggah terpisah di sistem submisi.
 - [ ] Bangun ulang angka dan PDF (lihat README), lalu render dan lihat semua halaman.
 - [ ] Pastikan versi PMEA paper 2 (`../../paper2/jurnal/`) **tidak** dikirim ke PMEA selama paper 1 di sana. Cadangan paper 2 bila
       HISS menolak: BSPC.
