@@ -70,8 +70,20 @@ def kumpulkan():
     tabel = tabel[i + len("\\newcommand{\\tabelDekomposisi}{"):tabel.index("\n}\n", i) + 1]
     assert "original notebook" in tabel
     tabel = tabel.replace("Reported in the original notebook", "Reported in the original development run")
+    # notasi set window khusus versi jurnal (versi konferensi ../angka.tex tidak diubah)
+    for lama, baru in (("per-fold mean, P0 windows", "per-fold mean, \\Wdense"),
+                       ("Pooled out-of-fold predictions, P0 windows", "Pooled out-of-fold predictions, \\Wdense"),
+                       ("P1 window extraction, annotation R-peaks (250\\,Hz)", "\\Wann: uniform stride, annotation R-peaks (250\\,Hz)"),
+                       ("P1 window extraction, 50\\,Hz detector R-peaks", "\\Wdet: uniform stride, 50\\,Hz detector R-peaks"),
+                       ("Originally deployed peak-finding front-end, no quality gate",
+                        "\\Wdep: originally deployed peak finder, no quality gate")):
+        assert lama in tabel, lama
+        tabel = tabel.replace(lama, baru)
+    cepat = A1.load("cache/publikasi/paper1_jurnal/analisis_cepat.json")      # analisis_cepat.py
+    detak = A1.load("cache/publikasi/paper1_jurnal/deteksi_detak.json")       # deteksi_detak.py
+    assert len(detak["rekaman"]) == A["n_pasien"]
     return dict(A=A, model=model, afl=dict(p0=p0, p2=p2, terbaik=terbaik, palsu=palsu), v18=v18, param=param,
-                banding=banding, tabel=tabel)
+                banding=banding, tabel=tabel, detak=detak, cepat=cepat)
 
 
 def tulis_tex(J):
@@ -93,6 +105,9 @@ def tulis_tex(J):
         m[f"Jci{key}"] = ci(x["lo"], x["hi"], 3)
         m[f"Jp{key}"] = f"{x['p']:.3f}"
     m["JtabelDekomposisi"] = J["tabel"]
+    for kunci, nm in (("ann", "Ann"), ("fe", "Fe")):
+        for i, kl in enumerate(("Norm", "Af", "Afl")):
+            m[f"Jn{kl}{nm}"] = f"{J['A']['jumlah'][kunci]['kelas'][i]:,}"
     # banding berpasangan resep vs resep pada model yang sama (banding_resep.py)
     for kunci, nm in (("bigru/over_vs_bawaan", "BigruOver"), ("bigru/under_vs_bawaan", "BigruUnder"),
                       ("bigru/wp100_vs_bawaan", "BigruFull"), ("tcn/wp100_vs_bawaan", "TcnFull"),
@@ -143,9 +158,121 @@ def tulis_tex(J):
         m[f"JnestFlutter{nm}"] = f"{100 * V['naskah'][k]['alarm_08378']:.0f}"
     for nama, v in J["param"].items():
         m[f"Jparam{nama}"] = f"{v:,}"
+    # metrik deteksi detak (EC57, toleransi 150 ms)
+    D = J["detak"]
+    R = D["ringkasan"]
+    baris = []
+    for nama, teks in (("detektor", "50\\,Hz detector"), ("lama", "Deployed front-end"),
+                       ("lama_geser", "Deployed, offset removed")):
+        r = R[nama]
+        sel = [f"{r[k]['se']:.3f} / {r[k]['ppv']:.3f}" for k in ("semua", "Normal", "AF", "AFL")]
+        baris.append(f"{teks} & " + " & ".join(sel) + f" & {r['semua']['se_cepat']:.3f} & {r['galat_ms']['sd']:.0f} \\\\")
+    m["JtabelDetak"] = "\n" + "\n".join(baris) + "\n"
+    m["JnBeats"] = f"{R['detektor']['semua']['ref']:,}"
+    m["JbeatFastPct"] = f"{100 * R['detektor']['semua']['cepat_frac']:.1f}"
+    m["JbeatFastAflPct"] = f"{100 * R['detektor']['AFL']['cepat_frac']:.0f}"
+    for nama, nm in (("detektor", "Det"), ("lama", "Fe"), ("lama_geser", "FeShift")):
+        m[f"Jse{nm}"] = f"{R[nama]['semua']['se']:.3f}"
+        m[f"Jppv{nm}"] = f"{R[nama]['semua']['ppv']:.3f}"
+        m[f"JseFast{nm}"] = f"{R[nama]['semua']['se_cepat']:.2f}"
+        m[f"JseAfl{nm}"] = f"{R[nama]['AFL']['se']:.2f}"
+        m[f"JppvAfl{nm}"] = f"{R[nama]['AFL']['ppv']:.2f}"
+    kel = ("Normal", "AF", "AFL")
+    def se_rek(h, nama):
+        return sum(h[nama]["per_kelas"][k]["tp"] for k in kel) / sum(h[nama]["per_kelas"][k]["ref"] for k in kel)
+    sr = sorted((se_rek(h, "detektor"), h["rec"]) for h in D["per_rekaman"])
+    m["JseDetMed"] = f"{float(np.median([v for v, _ in sr])):.2f}"
+    m["JseDetMin"] = f"{sr[0][0]:.2f}"
+    m["JseDetMinRec"] = sr[0][1]
+    assert sr[1][0] > 0.85, sr[:3]                        # hanya satu rekaman di bawah 0,85 (dirujuk di naskah)
+    m["JseDetSecond"] = f"{sr[1][0]:.2f}"
+    geser = [h for h in D["per_rekaman"] if h["offset_s"]["lama"] > 0.1]
+    m["JnFeShift"] = str(len(geser))
+    m["JfeShiftMin"] = f"{1000 * min(h['offset_s']['lama'] for h in geser):.0f}"
+    m["JfeShiftMax"] = f"{1000 * max(h['offset_s']['lama'] for h in geser):.0f}"
+    assert "08378" in [h["rec"] for h in geser]
+    # analisis cepat: urutan (pooling di window detektor), Se/Sp langkah stride, leave-one-AFL-patient-out
+    C = J["cepat"]
+    m["JpoolPzero"] = sd(C["urutan"]["P0"]["selisih"])
+    m["JpoolPtwo"] = sd(C["urutan"]["P2"]["selisih"])
+    m["JfoldPtwo"] = n(C["urutan"]["P2"]["per_fold"])
+    E_ = C["sesp"]
+    for k in ("D", "E", "F"):
+        for kl in ("Normal", "AF", "AFL"):
+            m[f"Jse{kl}{k}"] = n(E_[k][f"se_{kl}"][0])
+            m[f"Jsp{kl}{k}"] = n(E_[k][f"sp_{kl}"][0])
+    dmax = max(abs(E_["E"][f"d_{q}_{kl}"][0]) for q in ("se", "sp") for kl in ("Normal", "AF", "AFL"))
+    m["JsespMaxE"] = n(dmax)
+    m["JdSeAflE"] = sd(E_["E"]["d_se_AFL"][0])
+    m["JdSeAflECI"] = ci(*E_["E"]["d_se_AFL"][1:], 3)
+    rows, ubah = [], []
+    for p in A1.AFL_PATIENTS:
+        h = C["lopo"][p]["pairs_v31_minus"]
+        a0, a1 = h["v1"], h["v2_prod"]
+        rows.append(f"{p} & {sd(a0[0])} {ci(a0[1], a0[2], 3)} & {a0[3]:.2f} & {sd(a1[0])} {ci(a1[1], a1[2], 3)} & {a1[3]:.2f} \\\\")
+        if A1.vonis(a0[3]) != "better" or A1.vonis(a1[3]) != "better":
+            ubah.append(p)
+    m["JtabelLopo"] = "\n" + "\n".join(rows) + "\n"
+    m["JlopoUbah"] = ", ".join(ubah) if ubah else "none"
+    m["JnLopoUbah"] = str(len(ubah))
+    pu = [C["lopo"][p]["pairs_v31_minus"]["v1"][3] for p in ubah]
+    lo, hi = f"{min(pu):.2f}", f"{max(pu):.2f}"
+    m["JlopoPrange"] = lo if lo == hi else f"{lo}--{hi}"
+    assert all(A1.vonis(C["lopo"][p]["pairs_v31_minus"]["v2_prod"][3]) == "better" for p in A1.AFL_PATIENTS)
     lines = ["% Dibuat otomatis oleh jurnal/angka_jurnal.py dari cache. Jangan diedit manual."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     (HERE / "angka_jurnal.tex").write_text("\n".join(lines) + "\n")
+
+
+def gambar_dekomposisi(J):
+    """Gambar 1 versi jurnal: sama dengan ../angka.py gambar_dekomposisi, label set window memakai notasi W versi jurnal."""
+    plt = A1.gaya()
+    plt.rcParams.update({"font.size": 8.5})
+    from matplotlib.lines import Line2D
+    A = J["A"]
+    L = A["langkah"]
+    keys = list("ABDEFGHIJ")
+    teks = {"A": "Reported", "B": "Re-run", "D": "5×5 patient folds", "E": "Pooled OOF", "F": "AFL stride ≥5 s",
+            "G": "AF weight ×2", "H": r"$W_\mathrm{ann}$ (annotation)", "I": r"$W_\mathrm{det}$ (50 Hz detector)",
+            "J": r"$W_\mathrm{dep}$ (deployed)"}
+    label = {k: f"{A1.TAMPIL[k]}  {v}" for k, v in teks.items()}
+    fig = plt.figure(figsize=(5.2, 3.4))
+    ax = fig.add_axes([0.33, 0.13, 0.55, 0.74])
+    y = np.arange(len(keys))[::-1]
+    prev = None
+    for yi, k in zip(y, keys):
+        v = L[k]["Macro-F1"]
+        if k in "ABD":
+            ax.errorbar(v[0], yi, xerr=L[k]["sd_antar_fold"], fmt="s", ms=5, color=A1.ORANGE, ecolor=A1.ORANGE, elinewidth=1,
+                        capsize=0, zorder=3)
+        else:
+            ax.errorbar(v[0], yi, xerr=[[v[0] - v[1]], [v[2] - v[0]]], fmt="o", ms=5, color=A1.BLUE, ecolor=A1.BLUE,
+                        elinewidth=1, capsize=0, zorder=3)
+        if prev is not None:
+            d = v[0] - prev
+            ax.text(1.01, yi, "0.000" if abs(d) < 0.0005 else f"{d:+.3f}".replace("-", "−"), transform=ax.get_yaxis_transform(),
+                    va="center", ha="left", fontsize=7.5, color=A1.INK)
+        prev = v[0]
+    ax.axvline(A["ref"]["mf"][0], color=A1.MUTED, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    ax.text(A["ref"]["mf"][0] + 0.012, 0, "P2\nreference", ha="left", va="center", fontsize=7, color=A1.MUTED)
+    ax.set_yticks(y, [label[k] for k in keys])
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0.3, 1.0)
+    ax.set_ylim(-0.6, len(keys) - 0.4)
+    ax.set_xlabel("Macro-F1")
+    ax.text(1.01, len(keys) - 0.45, "Δ", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.5, color=A1.MUTED)
+    ax.grid(axis="x", color=A1.GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right", "left"):
+        ax.spines[sp].set_visible(False)
+    h1 = Line2D([0], [0], marker="s", ms=5, color=A1.ORANGE, lw=1, label="per-fold mean ± SD")
+    h2 = Line2D([0], [0], marker="o", ms=5, color=A1.BLUE, lw=1, label="pooled, 95% patient-bootstrap CI")
+    fig.legend(handles=[h1, h2], loc="upper center", bbox_to_anchor=(0.5, 0.995), ncol=2, frameon=False, fontsize=7.5,
+               handletextpad=0.3)
+    FIG.mkdir(exist_ok=True)
+    fig.savefig(FIG / "dekomposisi_jurnal.pdf")
+    fig.savefig(FIG / "dekomposisi_jurnal.png", dpi=200)
+    plt.close(fig)
 
 
 def gambar_forest(J):
@@ -198,6 +325,7 @@ if __name__ == "__main__":
     (HERE / "angka_jurnal.json").write_text(json.dumps({k: v for k, v in J.items() if k != "A"}, indent=1, ensure_ascii=False,
                                                        default=float))
     tulis_tex(J)
+    gambar_dekomposisi(J)
     gambar_forest(J)
     print("konfigurasi:", len(J["model"]), [(x["grup"], x["nama"], round(x["delta"], 3), x["vonis"]) for x in J["model"]])
     print("v18 ΔMacro-F1:", J["v18"]["selisih"]["Macro-F1"])

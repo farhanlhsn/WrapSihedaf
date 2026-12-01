@@ -21,16 +21,22 @@
 \newcommand{\JciSmote}{[$-$0.254, $-$0.013]}
 \newcommand{\JpSmote}{0.003}
 \newcommand{\JtabelDekomposisi}{
-A & Reported in the original development run: one five-fold partition, per-fold mean, P0 windows & \mfA{} $\pm$ \sdA & -- & -- & -- & -- & -- \\
+A & Reported in the original development run: one five-fold partition, per-fold mean, \Wdense & \mfA{} $\pm$ \sdA & -- & -- & -- & -- & -- \\
 B & Re-run, same partition and recipe & \mfB{} $\pm$ \sdB & $+$0.002 & -- & -- & -- & -- \\
 C & 5$\times$5 patient-level folds, per-fold mean & \mfD{} $\pm$ \sdD & \dPartition & -- & -- & -- & -- \\
-D & Pooled out-of-fold predictions, P0 windows & \mfE{} \ciE & \dPooled & \aflPE & \aflRE & \aucE & -- \\
+D & Pooled out-of-fold predictions, \Wdense & \mfE{} \ciE & \dPooled & \aflPE & \aflRE & \aucE & -- \\
 E & AFL test windows thinned from 1-s to $\geq$5-s stride & \mfF{} \ciF & \dF{} \dciF & \aflPF & \aflRF & \aucF & \daucF \\
 F & AF test windows weighted $\times$2 (emulates 5-s stride) & \mfG{} \ciG & \dG{} \dciG & \aflPG & \aflRG & \aucG & \daucG \\
-G & P1 window extraction, annotation R-peaks (250\,Hz) & \mfH{} \ciH & \dH{} \dciH & \aflPH & \aflRH & \aucH & \daucH \\
-H & P1 window extraction, 50\,Hz detector R-peaks & \mfI{} \ciI & \dI{} \dciI & \aflPI & \aflRI & \aucI & \daucI \\
-I & Originally deployed peak-finding front-end, no quality gate & \mfJ{} \ciJ & \dJ{} \dciJ & \aflPJ & \aflRJ & \aucJ & \daucJ \\
+G & \Wann: uniform stride, annotation R-peaks (250\,Hz) & \mfH{} \ciH & \dH{} \dciH & \aflPH & \aflRH & \aucH & \daucH \\
+H & \Wdet: uniform stride, 50\,Hz detector R-peaks & \mfI{} \ciI & \dI{} \dciI & \aflPI & \aflRI & \aucI & \daucI \\
+I & \Wdep: originally deployed peak finder, no quality gate & \mfJ{} \ciJ & \dJ{} \dciJ & \aflPJ & \aflRJ & \aucJ & \daucJ \\
 }
+\newcommand{\JnNormAnn}{97,183}
+\newcommand{\JnAfAnn}{65,452}
+\newcommand{\JnAflAnn}{991}
+\newcommand{\JnNormFe}{99,608}
+\newcommand{\JnAfFe}{66,697}
+\newcommand{\JnAflFe}{1,149}
 \newcommand{\JprBigruOver}{$-$0.045}
 \newcommand{\JprBigruOverCI}{[$-$0.075, $-$0.022]}
 \newcommand{\JprBigruOverP}{0.00}
@@ -95,3 +101,69 @@ I & Originally deployed peak-finding front-end, no quality gate & \mfJ{} \ciJ & 
 \newcommand{\JparamBiGRU}{7,172}
 \newcommand{\JparamTCN}{22,659}
 \newcommand{\JparamInceptionTime}{41,859}
+\newcommand{\JtabelDetak}{
+50\,Hz detector & 0.954 / 0.953 & 0.986 / 0.971 & 0.915 / 0.932 & 0.993 / 0.895 & 0.933 & 19 \\
+Deployed front-end & 0.692 / 0.551 & 0.755 / 0.542 & 0.623 / 0.568 & 0.448 / 0.459 & 0.558 & 29 \\
+Deployed, offset removed & 0.911 / 0.725 & 0.956 / 0.686 & 0.860 / 0.784 & 0.786 / 0.804 & 0.600 & 32 \\
+}
+\newcommand{\JnBeats}{1,129,871}
+\newcommand{\JbeatFastPct}{2.8}
+\newcommand{\JbeatFastAflPct}{26}
+\newcommand{\JseDet}{0.954}
+\newcommand{\JppvDet}{0.953}
+\newcommand{\JseFastDet}{0.93}
+\newcommand{\JseAflDet}{0.99}
+\newcommand{\JppvAflDet}{0.89}
+\newcommand{\JseFe}{0.692}
+\newcommand{\JppvFe}{0.551}
+\newcommand{\JseFastFe}{0.56}
+\newcommand{\JseAflFe}{0.45}
+\newcommand{\JppvAflFe}{0.46}
+\newcommand{\JseFeShift}{0.911}
+\newcommand{\JppvFeShift}{0.725}
+\newcommand{\JseFastFeShift}{0.60}
+\newcommand{\JseAflFeShift}{0.79}
+\newcommand{\JppvAflFeShift}{0.80}
+\newcommand{\JseDetMed}{0.98}
+\newcommand{\JseDetMin}{0.31}
+\newcommand{\JseDetMinRec}{07162}
+\newcommand{\JseDetSecond}{0.90}
+\newcommand{\JnFeShift}{6}
+\newcommand{\JfeShiftMin}{108}
+\newcommand{\JfeShiftMax}{224}
+\newcommand{\JpoolPzero}{$+$0.028}
+\newcommand{\JpoolPtwo}{$+$0.067}
+\newcommand{\JfoldPtwo}{\ensuremath{0.764}}
+\newcommand{\JseNormalD}{\ensuremath{0.938}}
+\newcommand{\JspNormalD}{\ensuremath{0.962}}
+\newcommand{\JseAFD}{\ensuremath{0.935}}
+\newcommand{\JspAFD}{\ensuremath{0.939}}
+\newcommand{\JseAFLD}{\ensuremath{0.815}}
+\newcommand{\JspAFLD}{\ensuremath{0.989}}
+\newcommand{\JseNormalE}{\ensuremath{0.938}}
+\newcommand{\JspNormalE}{\ensuremath{0.962}}
+\newcommand{\JseAFE}{\ensuremath{0.935}}
+\newcommand{\JspAFE}{\ensuremath{0.942}}
+\newcommand{\JseAFLE}{\ensuremath{0.812}}
+\newcommand{\JspAFLE}{\ensuremath{0.989}}
+\newcommand{\JseNormalF}{\ensuremath{0.938}}
+\newcommand{\JspNormalF}{\ensuremath{0.962}}
+\newcommand{\JseAFF}{\ensuremath{0.935}}
+\newcommand{\JspAFF}{\ensuremath{0.942}}
+\newcommand{\JseAFLF}{\ensuremath{0.812}}
+\newcommand{\JspAFLF}{\ensuremath{0.986}}
+\newcommand{\JsespMaxE}{\ensuremath{0.004}}
+\newcommand{\JdSeAflE}{$-$0.004}
+\newcommand{\JdSeAflECI}{[$-$0.006, 0.001]}
+\newcommand{\JtabelLopo}{
+04043 & $+$0.084 [0.033, 0.167] & 0.99 & $+$0.056 [0.019, 0.127] & 1.00 \\
+04908 & $+$0.080 [$-$0.012, 0.141] & 0.94 & $+$0.047 [0.014, 0.102] & 1.00 \\
+04936 & $+$0.139 [$-$0.011, 0.181] & 0.94 & $+$0.096 [0.017, 0.127] & 1.00 \\
+06426 & $+$0.090 [0.031, 0.170] & 0.99 & $+$0.054 [0.015, 0.124] & 1.00 \\
+07910 & $+$0.098 [0.043, 0.186] & 1.00 & $+$0.054 [0.014, 0.131] & 1.00 \\
+08215 & $+$0.088 [0.028, 0.162] & 0.99 & $+$0.048 [0.012, 0.107] & 1.00 \\
+08378 & $+$0.076 [$-$0.012, 0.137] & 0.94 & $+$0.031 [0.010, 0.089] & 1.00 \\
+}
+\newcommand{\JlopoUbah}{04908, 04936, 08378}
+\newcommand{\JnLopoUbah}{3}
+\newcommand{\JlopoPrange}{0.94}

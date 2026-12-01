@@ -13,7 +13,9 @@ Draf konferensi (`../main.tex`, 6 halaman IEEE) tetap disimpan sebagai sumber da
 | `refs_tambahan.bib` | `anon_paper2j` (paper 2, under review) dan rujukan baru versi jurnal (DOI dicek di CrossRef) |
 | `latexmkrc` | Bib dicari di folder ini dan di `..` (`refs.bib`) |
 | `pernyataan_submisi.md` | Teks etik, AI, cover letter, dan daftar periksa untuk sistem submisi IOP |
-| `paper1_jurnal_draft.pdf` | Hasil kompilasi terakhir (19 halaman) |
+| `paper1_jurnal_draft.pdf` | Hasil kompilasi terakhir (21 halaman) |
+| `deteksi_detak.py` | Metrik deteksi detak gaya EC57 kedua front-end → `cache/publikasi/paper1_jurnal/deteksi_detak.json` |
+| `analisis_cepat.py` | Urutan pooling, Se/Sp per kelas langkah stride, leave-one-AFL-patient-out → `analisis_cepat.json` |
 | `banding_resep.py` | Banding berpasangan resep vs resep pada model yang sama → `cache/publikasi/paper1_jurnal/banding_resep.json` (jalankan sebelum `angka_jurnal.py`) |
 
 ## Membangun ulang (dari root repo)
@@ -21,6 +23,8 @@ Draf konferensi (`../main.tex`, 6 halaman IEEE) tetap disimpan sebagai sumber da
 ```bash
 python publikasi/paper1/angka.py
 python publikasi/paper1/jurnal/banding_resep.py   # ±10 menit CPU per pasangan yang belum ada di cache
+python publikasi/paper1/jurnal/deteksi_detak.py   # ±5 menit, butuh sinyal data/afdb
+python publikasi/paper1/jurnal/analisis_cepat.py  # ±15 menit CPU
 python publikasi/paper1/jurnal/angka_jurnal.py
 cd publikasi/paper1/jurnal && latexmk -pdf -outdir=_build main.tex && cp _build/main.pdf paper1_jurnal_draft.pdf
 ```
@@ -83,6 +87,46 @@ Saran reviewer yang **tidak** dikerjakan karena butuh analisis atau keputusan ba
 Sebagian sudah dicatat di Batasan.
 
 Kompilasi: 19 halaman, abstrak 297 kata, tanpa warning. Halaman 1, 5, 6, 8–12, dan 14 dirender dan dilihat.
+
+## Analisis tambahan dari saran reviewer (2 Desember 2026)
+
+Semua evaluasi saja, tanpa training baru.
+
+- **Metrik deteksi detak gaya EC57** (`deteksi_detak.py` → `cache/publikasi/paper1_jurnal/deteksi_detak.json`, ±5 menit, 6 proses).
+  Paritas di-assert: detektor yang dijalankan ulang menghasilkan window `dataset_v2_detector` yang identik, dan front-end lama
+  menghasilkan semua urutan RR `old_frontend.npz`.
+  - **Detektor 50 Hz:** Se 0,954, +P 0,953 (AFL 0,99/0,89), jitter SD 19 ms. Median Se per rekaman 0,98; satu rekaman jauh di bawah
+    (07162, Se 0,31).
+  - **Front-end lama:** Se 0,692, +P 0,551. Di 6 rekaman (termasuk 08378) puncaknya rata-rata 108–224 ms setelah R, artinya yang
+    terkunci gelombang lain. Setelah pergeseran itu dibuang: Se 0,911, +P 0,725. Detak dengan RR < 400 ms hanya terdeteksi
+    0,60 (detektor 0,93), sesuai batas jarak puncak 0,4 s. Ini 26% detak AFL.
+  - Masuk ke naskah sebagai Tabel 4. Batasan "metrik deteksi detak belum dihitung" dihapus.
+- **Analisis cepat** (`analisis_cepat.py` → `analisis_cepat.json`):
+  - **Urutan:** efek pooling diukur ulang di window detektor. Hasilnya +0,028 untuk P0 dan +0,067 untuk P2, padahal di window P0
+    +0,070. Jadi besar efek bergantung pada urutan.
+  - **Se/Sp per kelas** untuk langkah stride berubah paling banyak 0,004, sementara macro-F1 turun 0,087. Ini memastikan efek stride
+    murni efek prevalensi.
+  - **Leave-one-AFL-patient-out** (Tabel 8): P2 vs P0 menjadi tidak terbedakan bila 04908, 04936, **atau** 08378 dikeluarkan
+    (P = 0,94); P2 vs P1 tetap lebih baik untuk setiap pasien. Hasil tanpa 04936 sama dengan cache v3.2 (di-assert). Abstrak,
+    Hasil, Diskusi, daftar periksa butir 6, dan Kesimpulan diperbarui: kerapuhan P2 vs P0 tidak hanya karena 04936.
+
+Kompilasi: 21 halaman, abstrak ±300 kata, tanpa warning. Halaman 1, 7, 9, 10, dan 13 dirender dan dilihat.
+
+**Notasi (2 Desember 2026, permintaan pemilik repo; hanya versi jurnal).**
+- Set window kini $W_\mathrm{dense}$ (stride per kelas), $W_\mathrm{ann}$ dan $W_\mathrm{det}$ (stride seragam; R-peak anotasi
+  atau detektor 50 Hz), dan $W_\mathrm{dep}$ (front-end lama). P0/P1/P2 hanya dipakai untuk pipeline, sama dengan paper 2.
+- Tabel 1 kini memuat kelima set beserta jumlahnya. Tabel 2 dan Gambar 1 (`gambar/dekomposisi_jurnal.pdf`, dibuat
+  `angka_jurnal.py`) memakai notasi baru.
+- `../main.tex`, `../angka.tex`, `../angka.py`, `../gambar/`, dan paper 2 tidak diubah.
+- Kompilasi: 20 halaman, tanpa warning. Halaman 4, 5, 8, dan 9 dirender dan dilihat.
+
+Masih belum dikerjakan:
+
+- daftar periksa TRIPOD+AI (opsional, sebagai lampiran);
+- repositori kode anonim (keputusan pemilik repo);
+- jumlah parameter semua model;
+- pernyataan daya uji;
+- rujukan tambahan yang disebut reviewer (Faust 2018, Andersen 2019, Demšar, Benavoli, Bouthillier, standar EC57).
 
 ## Belum
 
