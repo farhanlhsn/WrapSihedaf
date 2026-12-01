@@ -23,12 +23,24 @@ nested dibandingkan.
 | File | Isi |
 |---|---|
 | `bias_nested.py` | `paritas` (uji paritas training), `latih` (50 model pasangan, bisa dilanjutkan), `evaluasi` |
+| `bias_nested.ipynb` | Menjalankan ketiga tahap; model pasangan yang ada di cache dilewati, jadi tanpa training ulang ±2,5 menit. Sel **Kesimpulan** di-`assert` terhadap hasil |
+| `laporan/build_report.py` | Laporan PDF dua tahap (`--extract` menghitung ulang prediksi dan bias dari cache dengan `assert`, lalu merakit PDF) |
+| `laporan/laporan_v18_bias_nested.pdf` | Laporan 3 halaman: ringkasan, lama vs nested vs v1, bias per fold, metode dan batasan |
+| `cache/v18/notebook.json` | lingkungan dan durasi eksekusi notebook |
 | `cache/v18/paritas.json` | hasil uji paritas |
 | `cache/v18/pasangan/r{r}_j{j}_k{k}.npz` | indeks dan probabilitas fold j dan k dari model pasangan |
 | `cache/v18/ringkasan.json` | metrik lama vs nested, bias per fold, angka naskah, tafsir |
 | `logs/v18_{paritas,latih,evaluasi}.log` | log |
 
 ## Cara menjalankan (dari root repo)
+
+```bash
+python tools/run_notebook.py v18_bias_nested/bias_nested.ipynb   # ketiga tahap sekaligus (cwd = folder versi)
+python v18_bias_nested/laporan/build_report.py --extract
+python v18_bias_nested/laporan/build_report.py
+```
+
+Atau tahap demi tahap:
 
 ```bash
 python v18_bias_nested/bias_nested.py paritas
@@ -76,5 +88,6 @@ analisis sensitivitas.
   diulang.
 - Model pasangan dilatih dengan 3/5 data, sedangkan model standar dengan 4/5. Bias dari model yang lebih lemah bisa sedikit berbeda
   dari bias "ideal" model standar. Inilah harga desain nested tanpa melatih ulang model standar.
-- Belum ada notebook dan laporan PDF (DoD butir 1, 3–5). Analisis ini untuk jawaban reviewer, bukan kandidat produksi; uji stres
-  takikardia tidak relevan karena bobot model standar tidak berubah.
+- Definition of Done: notebook ter-eksekusi penuh (2 Desember 2026, Linux lokal, RTX 5060, ±2,5 menit dari cache) dan laporan PDF
+  (angka diverifikasi `assert`, ketiga halaman dirender dan dilihat) sudah ada. Uji stres takikardia (butir 9) tidak dijalankan ulang
+  karena bobot model standar tidak berubah; ini analisis untuk jawaban reviewer, bukan kandidat produksi.
