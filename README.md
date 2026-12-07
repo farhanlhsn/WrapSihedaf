@@ -46,6 +46,7 @@ beserta laporannya.
 | [v16.9_sinus_bradikardia](v16.9_sinus_bradikardia/) | Pra-registrasi, evaluasi dari cache: S1 pada sinus bradikardia berlabel (LTAFDB) dan pada window non-AF berdetak lambat di 10 dataset | **Kelemahan nyata tetapi sempit**: saat sinus bradikardia S1 8,89 alarm palsu/jam (v3.1 + 30 s: 0,48), 90% dari 3 dari 25 subjek; detak lambat juga menaikkan alarm S1 di EDB dan Icentia11k (pola U, < 50 bpm > 1/jam di 8 dari 10 dataset). Aturan detak tidak bisa: 11–16% window AF berdetak < 60 bpm. S1 tetap sistem terbaik | [PDF](v16.9_sinus_bradikardia/laporan/laporan_v16_9_sinus_bradikardia.pdf) |
 | [v17_fusi_wearable](v17_fusi_wearable/) | Pra-registrasi: fusi 3 parameter (d1 ECGFounder + log-odds AF v3.1) dilatih di **CinC 2017** (CC BY 3.0), diuji di **Icentia11k** (wearable, hanya evaluasi), dijaga di Holter dan sinus takikardia asli | **Tidak menggantikan D-1**: sensitivitas Icentia 0,921 vs D-1 0,843 (Macro-F1 0,913 vs 0,870), tetapi alarm sinus takikardia asli 57% (batas 10%) dan lebih buruk dari D-1 di CPSC 2021 dan MIT-BIH. Titik kerja harus dipilih dari data perangkat | [PDF](v17_fusi_wearable/laporan/laporan_v17_fusi_wearable.pdf) |
 | [v18_bias_nested](v18_bias_nested/) | Pra-registrasi, revisi paper 2: bias P2 dipilih **nested sepenuhnya** (50 model pasangan fold; bias fold k hanya dari model yang tidak pernah melihat pasien fold k), dibanding bias cross-fit v3 | **Tidak berpengaruh**: ΔMacro-F1 −0,002 (−0,007 s.d. 0,011); alarm Normal ≥ 120 bpm 95,2% → 93,6%; flutter 08378 tetap 100% dialarmkan. 2/25 bias AFL nested di batas grid −7 | [PDF](v18_bias_nested/laporan/laporan_v18_bias_nested.pdf) |
+| [v19_expert_regime](v19_expert_regime/) | Pra-registrasi dua tahap: *mixture of experts* dengan router aturan (≥ 120 bpm, CV RR < 0,08) — expert flutter vs sinus takikardia di regime cepat-teratur, D-1 di luar itu | Tahap G **lolos** (zero-shot ECGFounder AUROC 0,91–0,99 lintas Chapman/Georgia/PTB-XL, probe tidak lebih baik). Tahap B **tidak lolos**: recall AFL AFDB 0,27 → 0,44 (04936), **08378 tetap 0%**; biaya kecil (sinus takikardia asli 0,5% → 2,8%, Holter +0,002 palsu/jam). S1 tetap terbaik | [PDF](v19_expert_regime/laporan/laporan_v19_expert_regime.pdf) |
 
 \*Rata-rata out-of-fold, pasien uji tidak pernah ikut dilatih. Ini bukan uji pada perangkat asli.
 
@@ -142,6 +143,7 @@ v16.8_gerbang_kualitas/   gerbang kualitas sinyal (SQI templat QRS) untuk S1, ga
 v16.9_sinus_bradikardia/  sinus bradikardia dan detak lambat pada S1, evaluasi dari cache (pra-registrasi) + laporan/
 v17_fusi_wearable/        fusi ECGFounder + RR dilatih di CinC 2017, uji wearable Icentia (pra-registrasi) + laporan/
 v18_bias_nested/          bias P2 nested sepenuhnya, 50 model pasangan fold (pra-registrasi, revisi paper 2)
+v19_expert_regime/        expert per regime ritme (sinus takikardia vs flutter), dua tahap pra-registrasi + laporan/
 ```
 
 Setiap folder versi berisi `README.md` (apa, hasil, cara menjalankan) dan `laporan/`

@@ -134,12 +134,22 @@ output dengan bentuk, protokol, dan kualitas yang sama. Ringkasan proyek & cara 
   (model pasangan fold {j, k}, seed `2026 + 100·r + 10·j + k`, bias fold k dari prediksi fold j ≠ k). Uji paritas training identik
   (Δp = 0). Hasil: kebocoran bias cross-fit v3 tidak mengubah angka AFDB (ΔMacro-F1 −0,002). Analisis revisi R1–R4 (evaluasi saja)
   ada di `publikasi/paper2/revisi/`.
+- **v19_expert_regime**: `v19_expert_regime/README.md` + `RANCANGAN.md` (dikunci) — mixture of experts dengan router aturan: window
+  cepat-teratur (≥ 120 bpm, CV RR < 0,08) diputuskan expert khusus, lainnya D-1. **Tahap G lolos (7 Desember 2026)**: flutter vs sinus
+  takikardia, LODO Chapman–Shaoxing (subset `data/chapman_v19/`) / Georgia / PTB-XL: probe embedding ECGFounder AUROC 0,94–1,00, tetapi
+  skor zero-shot `logit[AFL] − max(NSR, SR, ST)` sudah 0,91–0,99 (probe tidak lebih baik), RR saja 0,73–0,88. Expert tahap B = skor
+  zero-shot dengan ambang. **Tahap B (`RANCANGAN_B.md`, dikunci) tidak lolos → berhenti**: S-F = D-1 atau (R dan zs > τ), τ = −2,744
+  dari data tahap G. Biayanya kecil (latihan fisik ≥ 120 bpm 0,5% → 2,8%, Holter +0,002 palsu/jam), recall AFL AFDB 0,27 → 0,44 (hampir
+  semua dari 04936), tetapi 08378 tetap 0: router menangkapnya, namun zs-nya setara window Normal AFDB (−3,91 vs −3,34); menurunkan τ ke
+  level itu menaikkan alarm latihan fisik di regime R 3,4% → 13,4%. S1 tetap sistem terbaik. svdb tidak punya label ritme. **Selesai**
+  (notebook `v19.ipynb`, `laporan/laporan_v19_expert_regime.pdf`). Inferensi ECGFounder bf16 di GPU peka ukuran batch
+  (selisih d1 ±0,05); untuk paritas dengan cache lama, samakan batch-nya.
 - **v1_lama**: `v1_lama/README.md` — arsip beku, hanya path yang disesuaikan.
 
 ### Invariant global
 
 - Folder versi yang sudah selesai **tidak diubah logikanya**. Penyesuaian path dan dokumentasi boleh.
-  - Eksperimen atau training baru → `vN_<nama_singkat>/` (N berikutnya, sekarang v19).
+  - Eksperimen atau training baru → `vN_<nama_singkat>/` (N berikutnya, sekarang v20).
   - Tindak lanjut tanpa eksperimen baru (kalibrasi, pengemasan, perbaikan) → versi minor `vN.M_<nama>/` (contoh: v3.1).
 - Notebook dijalankan dengan **folder versinya sebagai cwd**. Data lewat `../data/afdb`, cache lewat `../cache`.
   Jangan menulis keluaran ke root repo.
