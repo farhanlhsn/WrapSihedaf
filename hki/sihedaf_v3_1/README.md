@@ -12,7 +12,7 @@ dengan protokol v3, dan hanya model ini yang sudah berupa paket siap pakai.
 
 | File | Isi |
 |---|---|
-| `sihedaf_mt_v3_1.pdf` | **Contoh ciptaan** (DJKI: satu PDF ≤ 20 MB berisi cover, program, manual penggunaan). Identitas sudah lengkap |
+| `sihedaf_mt_v3_1.pdf` | **Contoh ciptaan** (DJKI: satu PDF ≤ 20 MB berisi cover, program, manual penggunaan). Cover hanya logo + judul (tabel identitas tidak dicetak sejak 7 Des 2026; datanya tetap di `IDENTITAS`) |
 | `contoh_keluaran.py` | Menjalankan paket v3.1 apa adanya pada 3 potongan AFDB (Normal, AFIB, AFL) + latensi CPU → `_build/` |
 | `build_contoh_ciptaan.py` | Merakit PDF dari metadata paket, `_build/contoh.json`, dan kode sumber `v2_revisi/` (dicetak utuh) |
 | `komponen.py` | Elemen desain: diagram alur kerja, diagram arsitektur, kartu angka, kotak catatan, blok kode berwarna (pygments) |

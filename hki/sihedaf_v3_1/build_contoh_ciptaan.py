@@ -49,7 +49,6 @@ IDENTITAS = {
 }
 
 TEAL, NAVY, ORANGE, GRAY = "#008B83", "#172B43", "#eb6834", "#5b6675"
-COVER_TABEL_Y = 15.9 * 28.3465          # jarak dari tepi atas kertas ke tabel identitas di cover (15,9 cm, dalam pt)
 
 
 def koma(v, d=2):
@@ -179,22 +178,9 @@ def build():
     story = []
 
     # ── COVER ─────────────────────────────────────────────────────────────────────────────────────────────────────
-    # Logo, pita judul, dan jejak EKG digambar langsung di kanvas (gambar_cover); di sini hanya tabel identitas.
-    story += [Spacer(1, COVER_TABEL_Y - 1.7 * cm)]
-    ident = [
-        ["Judul ciptaan", penanda(IDENTITAS["judul"])],
-        ["Jenis ciptaan", escape(IDENTITAS["jenis"])],
-        ["Pencipta", "<br/>".join(penanda(p) for p in IDENTITAS["pencipta"])],
-        ["Pemegang hak cipta", escape(IDENTITAS["pemegang"])],
-        ["Unit pengusul", escape(IDENTITAS["unit"])],
-        ["Alamat", escape(IDENTITAS["alamat"])],
-        ["Tanggal dan tempat<br/>pertama kali diumumkan",
-         f"{penanda(IDENTITAS['tanggal_publikasi'])}, {escape(IDENTITAS['tempat_publikasi'])}"],
-        ["Bahasa pemrograman", escape(IDENTITAS["bahasa"])],
-    ]
-    t = tabel(ident, [4.6 * cm, W - 4.6 * cm - 1.6 * cm], head=False)
-    t.hAlign = "CENTER"
-    story += [t, NextPageTemplate("isi"), PageBreak()]
+    # Logo, pita judul, dan jejak EKG digambar langsung di kanvas (gambar_cover). Tabel identitas (pencipta, pemegang,
+    # alamat, dst.) sengaja tidak dicetak di cover atas permintaan pemilik repo (7 Des 2026); datanya tetap di IDENTITAS.
+    story += [Spacer(1, 1), NextPageTemplate("isi"), PageBreak()]
 
     # ── DAFTAR ISI ────────────────────────────────────────────────────────────────────────────────────────────────
     story += [P("Daftar isi", "h1")]
