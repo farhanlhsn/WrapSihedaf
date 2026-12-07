@@ -1,0 +1,405 @@
+{
+ "tanggal": "2026-11-29 19:31 WIB",
+ "hasil": {
+  "Q1": {
+   "query": "(\"RR interval\"[tiab] OR \"RR intervals\"[tiab] OR \"inter-beat interval\"[tiab] OR \"interbeat interval\"[tiab] OR \"heart rate variability\"[tiab]) AND (\"atrial fibrillation\"[tiab] OR \"atrial flutter\"[tiab]) AND (\"sinus tachycardia\"[tiab])",
+   "count": 14,
+   "items": [
+    {
+     "pmid": "42123017",
+     "year": "2026",
+     "title": "Ambulatory Holter Findings in Patients with Palpitations and Structurally Normal Heart: A Prospective Study of the Prevalence and Patterns of Ventricular and Supraventricular Arrhythmias.",
+     "journal": "J Clin Med",
+     "first": "Elenizi K",
+     "doi": "10.3390/jcm15093285"
+    },
+    {
+     "pmid": "39533476",
+     "year": "2024",
+     "title": "Holter Monitoring Analysis of Women Infected with the Human Immunodeficiency Virus.",
+     "journal": "Curr HIV Res",
+     "first": "Li ZH",
+     "doi": "10.2174/011570162X317921241009083357"
+    },
+    {
+     "pmid": "33425369",
+     "year": "2020",
+     "title": "Explainable artificial intelligence for heart rate variability in ECG signal.",
+     "journal": "Healthc Technol Lett",
+     "first": "K S",
+     "doi": "10.1049/htl.2020.0033"
+    },
+    {
+     "pmid": "33024503",
+     "year": "2020",
+     "title": "Defining Cardiac Dysautonomia - Different Types, Overlap Syndromes; Case-based Presentations.",
+     "journal": "J Atr Fibrillation",
+     "first": "Feigofsky S",
+     "doi": "10.4022/jafib.2403"
+    },
+    {
+     "pmid": "32613565",
+     "year": "2020",
+     "title": "Assessing the impact of a combination of sofosbuvir and daclatasvir treatment for hepatitis C virus infection on heart rate, rhythm and heart rate variability using 24-hour ECG monitoring.",
+     "journal": "Egypt Heart J",
+     "first": "El Missiri AM",
+     "doi": "10.1186/s43044-020-00070-4"
+    },
+    {
+     "pmid": "32147657",
+     "year": "2020",
+     "title": "Prevalence of inappropriate sinus tachycardia and the comparison of the heart rate variability characteristics with propensity score-matched controls.",
+     "journal": "Turk Kardiyol Dern Ars",
+     "first": "Şimşek E",
+     "doi": "10.5543/tkda.2019.92735"
+    },
+    {
+     "pmid": "29282836",
+     "year": "2018",
+     "title": "Geometric patterns of time-delay plots from different cardiac rhythms and arrhythmias using short-term EKG signals.",
+     "journal": "Clin Physiol Funct Imaging",
+     "first": "Borracci RA",
+     "doi": "10.1111/cpf.12494"
+    },
+    {
+     "pmid": "24331802",
+     "year": "2013",
+     "title": "[Effects of noninvasive positive pressure ventilation on patients with arrhythmia complicated by sleep apnea syndrome].",
+     "journal": "Zhonghua Xin Xue Guan Bing Za Zhi",
+     "first": "Zhang P",
+     "doi": ""
+    },
+    {
+     "pmid": "24047490",
+     "year": "2013",
+     "title": "Reduction of the inappropriate ICD therapies by implementing a new fuzzy logic-based diagnostic algorithm.",
+     "journal": "Ann Noninvasive Electrocardiol",
+     "first": "Lewandowski M",
+     "doi": "10.1111/anec.12090"
+    },
+    {
+     "pmid": "14759093",
+     "year": "2004",
+     "title": "Electrocardiologic and echocardiographic features of patients exposed to scorpion bite.",
+     "journal": "Angiology",
+     "first": "Alan S",
+     "doi": "10.1177/000331970405500111"
+    },
+    {
+     "pmid": "9990640",
+     "year": "1999",
+     "title": "Detection of atrial fibrillation during sinus tachycardia induced by exercise in patients with implantable atrial defibrillators.",
+     "journal": "Pacing Clin Electrophysiol",
+     "first": "Tse HF",
+     "doi": "10.1111/j.1540-8159.1999.tb00342.x"
+    },
+    {
+     "pmid": "9768730",
+     "year": "1998",
+     "title": "Transient sinus node dysfunction after the Cox-maze III procedure in patients with organic heart disease and chronic fixed atrial fibrillation.",
+     "journal": "J Am Coll Cardiol",
+     "first": "Pasic M",
+     "doi": "10.1016/s0735-1097(98)00358-1"
+    },
+    {
+     "pmid": "8034878",
+     "year": "1994",
+     "title": "Underdetection of ventricular tachycardia by algorithms to enhance specificity in a tiered-therapy cardioverter-defibrillator.",
+     "journal": "J Am Coll Cardiol",
+     "first": "Swerdlow CD",
+     "doi": "10.1016/0735-1097(94)90298-4"
+    },
+    {
+     "pmid": "8260272",
+     "year": "1993",
+     "title": "Contribution of the 24 hour electrocardiogram to the prediction of sudden coronary death.",
+     "journal": "Br Heart J",
+     "first": "Algra A",
+     "doi": "10.1136/hrt.70.5.421"
+    }
+   ]
+  },
+  "Q2": {
+   "query": "(\"atrial fibrillation\"[tiab]) AND (detection[tiab] OR classifier[tiab] OR classification[tiab] OR algorithm[tiab]) AND (exercise[tiab] OR \"physical activity\"[tiab]) AND (\"false positive\"[tiab] OR \"false positives\"[tiab] OR \"false alarm\"[tiab] OR \"false alarms\"[tiab] OR specificity[tiab]) AND (ECG[tiab] OR electrocardiogram[tiab] OR wearable[tiab])",
+   "count": 5,
+   "items": [
+    {
+     "pmid": "38774381",
+     "year": "2024",
+     "title": "Remote monitoring of atrial fibrillation recurrence using mHealth technology (REMOTE-AF).",
+     "journal": "Eur Heart J Digit Health",
+     "first": "Adasuriya G",
+     "doi": "10.1093/ehjdh/ztae011"
+    },
+    {
+     "pmid": "35501474",
+     "year": "2022",
+     "title": "Validation of an ambulatory blood pressure monitoring device employing a novel method to detect atrial fibrillation.",
+     "journal": "Hypertens Res",
+     "first": "Watanabe T",
+     "doi": "10.1038/s41440-022-00925-0"
+    },
+    {
+     "pmid": "34859419",
+     "year": "2022",
+     "title": "Application of an electrocardiography device (iECG) for heart rhythm analysis after exercise in Thoroughbred horses.",
+     "journal": "Aust Vet J",
+     "first": "Nath LC",
+     "doi": "10.1111/avj.13137"
+    },
+    {
+     "pmid": "34800984",
+     "year": "2021",
+     "title": "Diagnostic performance of a wearing dynamic ECG recorder for atrial fibrillation screening: the HUAMI heart study.",
+     "journal": "BMC Cardiovasc Disord",
+     "first": "Fu W",
+     "doi": "10.1186/s12872-021-02363-1"
+    },
+    {
+     "pmid": "11725261",
+     "year": "2001",
+     "title": "Exercise supplementation to dipyridamole prevents hypotension, improves electrocardiogram sensitivity, and increases heart-to-liver activity ratio on Tc-99m sestamibi imaging.",
+     "journal": "J Nucl Cardiol",
+     "first": "Vitola JV",
+     "doi": "10.1067/mnc.2001.117204"
+    }
+   ]
+  },
+  "Q3": {
+   "query": "(\"MIT-BIH\"[tiab] OR \"AFDB\"[tiab]) AND (\"atrial fibrillation\"[tiab] OR \"atrial flutter\"[tiab]) AND (\"sinus tachycardia\"[tiab] OR exercise[tiab] OR \"out-of-distribution\"[tiab] OR \"external validation\"[tiab] OR generalization[tiab] OR generalisation[tiab])",
+   "count": 15,
+   "items": [
+    {
+     "pmid": "42497361",
+     "year": "2026",
+     "title": "R-R Interval Histogram-Based Deep Learning for 3-Class Atrial Fibrillation Screening in Garment-Type Wearable Holter Electrocardiogram Monitoring: Algorithm Development and Validation Study.",
+     "journal": "JMIR Med Inform",
+     "first": "Nakano T",
+     "doi": "10.2196/91960"
+    },
+    {
+     "pmid": "42274990",
+     "year": "2026",
+     "title": "Compact neural network algorithm for electrocardiogram classification.",
+     "journal": "Phys Eng Sci Med",
+     "first": "Frausto-Avila CM",
+     "doi": "10.1007/s13246-026-01751-1"
+    },
+    {
+     "pmid": "42187471",
+     "year": "2026",
+     "title": "RT-AFNet: A Hybrid ResNet-Transformer Architecture with Multi-Scale Fusion for Atrial Fibrillation Detection.",
+     "journal": "Biosensors (Basel)",
+     "first": "Hu X",
+     "doi": "10.3390/bios16050275"
+    },
+    {
+     "pmid": "42034794",
+     "year": "2026",
+     "title": "A power-efficient layered MIoT framework for real-time ECG anomaly detection and sensor fault classification based on hierarchical THECF and hybrid intelligent models.",
+     "journal": "Sci Rep",
+     "first": "Khezripour H",
+     "doi": "10.1038/s41598-026-49593-x"
+    },
+    {
+     "pmid": "41600309",
+     "year": "2026",
+     "title": "Automated Detection of Normal, Atrial, and Ventricular Premature Beats from Single-Lead ECG Using Convolutional Neural Networks.",
+     "journal": "Sensors (Basel)",
+     "first": "Kraft D",
+     "doi": "10.3390/s26020513"
+    },
+    {
+     "pmid": "41155103",
+     "year": "2025",
+     "title": "AF-DETR: Transformer-Based Object Detection for Precise Atrial Fibrillation Beat Localization in ECG.",
+     "journal": "Bioengineering (Basel)",
+     "first": "Wang P",
+     "doi": "10.3390/bioengineering12101104"
+    },
+    {
+     "pmid": "40159980",
+     "year": "2025",
+     "title": "[A lightweight classification network for single-lead atrial fibrillation based on depthwise separable convolution and attention mechanism].",
+     "journal": "Nan Fang Yi Ke Da Xue Xue Bao",
+     "first": "Hong Y",
+     "doi": "10.12122/j.issn.1673-4254.2025.03.23"
+    },
+    {
+     "pmid": "39033295",
+     "year": "2024",
+     "title": "Detection of atrial fibrillation using a nonlinear Lorenz Scattergram and deep learning in primary care.",
+     "journal": "BMC Prim Care",
+     "first": "Yao Y",
+     "doi": "10.1186/s12875-024-02407-3"
+    },
+    {
+     "pmid": "37660577",
+     "year": "2023",
+     "title": "An intelligent diagnostic method of ECG signal based on Markov transition field and a ResNet.",
+     "journal": "Comput Methods Programs Biomed",
+     "first": "Ji L",
+     "doi": "10.1016/j.cmpb.2023.107784"
+    },
+    {
+     "pmid": "37573719",
+     "year": "2023",
+     "title": "Diagnosis of atrial fibrillation based on unsupervised domain adaptation.",
+     "journal": "Comput Biol Med",
+     "first": "Du M",
+     "doi": "10.1016/j.compbiomed.2023.107275"
+    },
+    {
+     "pmid": "35849681",
+     "year": "2022",
+     "title": "Atrial Fibrillation Burden Estimation Using Multi-Task Deep Convolutional Neural Network.",
+     "journal": "IEEE J Biomed Health Inform",
+     "first": "Prabhakararao E",
+     "doi": "10.1109/JBHI.2022.3191682"
+    },
+    {
+     "pmid": "35552189",
+     "year": "2022",
+     "title": "Short-term atrial fibrillation detection using electrocardiograms: A comparison of machine learning approaches.",
+     "journal": "Int J Med Inform",
+     "first": "Jahan MS",
+     "doi": "10.1016/j.ijmedinf.2022.104790"
+    },
+    {
+     "pmid": "33425369",
+     "year": "2020",
+     "title": "Explainable artificial intelligence for heart rate variability in ECG signal.",
+     "journal": "Healthc Technol Lett",
+     "first": "K S",
+     "doi": "10.1049/htl.2020.0033"
+    },
+    {
+     "pmid": "32076033",
+     "year": "2020",
+     "title": "Optimal Multi-Stage Arrhythmia Classification Approach.",
+     "journal": "Sci Rep",
+     "first": "Zheng J",
+     "doi": "10.1038/s41598-020-59821-7"
+    },
+    {
+     "pmid": "19964831",
+     "year": "2009",
+     "title": "Rules extraction in SVM and neural network classifiers of atrial fibrillation patients with matched wavelets as a feature generator.",
+     "journal": "Annu Int Conf IEEE Eng Med Biol Soc",
+     "first": "Kostka PS",
+     "doi": "10.1109/IEMBS.2009.5334220"
+    }
+   ]
+  },
+  "Q4": {
+   "query": "(\"atrial flutter\"[tiab]) AND (\"RR interval\"[tiab] OR \"RR intervals\"[tiab] OR \"inter-beat\"[tiab]) AND (detection[tiab] OR classification[tiab] OR classifier[tiab] OR \"deep learning\"[tiab] OR \"machine learning\"[tiab])",
+   "count": 13,
+   "items": [
+    {
+     "pmid": "39762655",
+     "year": "2025",
+     "title": "Theoretical and Practical Aspects of the Nonlinear Dynamics' Methods of Heart Rate Variability Analyses in Tachyarrhythmia Patients Underwent Radiofrequency Catheter Ablation.",
+     "journal": "Cardiovasc Eng Technol",
+     "first": "Ardashev A",
+     "doi": "10.1007/s13239-024-00766-7"
+    },
+    {
+     "pmid": "35867368",
+     "year": "2022",
+     "title": "Non-Contact Atrial Fibrillation Detection From Face Videos by Learning Systolic Peaks.",
+     "journal": "IEEE J Biomed Health Inform",
+     "first": "Sun Z",
+     "doi": "10.1109/JBHI.2022.3193117"
+    },
+    {
+     "pmid": "35417052",
+     "year": "2022",
+     "title": "Inappropriately long post-ventricular atrial blanking leading to 'unnecessary' defibrillator discharge.",
+     "journal": "Pacing Clin Electrophysiol",
+     "first": "Bera D",
+     "doi": "10.1111/pace.14506"
+    },
+    {
+     "pmid": "34441380",
+     "year": "2021",
+     "title": "Automated Arrhythmia Detection Based on RR Intervals.",
+     "journal": "Diagnostics (Basel)",
+     "first": "Faust O",
+     "doi": "10.3390/diagnostics11081446"
+    },
+    {
+     "pmid": "33332440",
+     "year": "2020",
+     "title": "Demonstration of the potential of white-box machine learning approaches to gain insights from cardiovascular disease electrocardiograms.",
+     "journal": "PLoS One",
+     "first": "Rieg T",
+     "doi": "10.1371/journal.pone.0243615"
+    },
+    {
+     "pmid": "33019109",
+     "year": "2020",
+     "title": "Challenging the Limitations of Atrial Fibrillation Detection in the Presence of Other Cardiac Arrythmias.",
+     "journal": "Annu Int Conf IEEE Eng Med Biol Soc",
+     "first": "Genzoni E",
+     "doi": "10.1109/EMBC44109.2020.9176418"
+    },
+    {
+     "pmid": "31946242",
+     "year": "2019",
+     "title": "Deep Learning Approach for Highly Specific Atrial Fibrillation and Flutter Detection based on RR Intervals.",
+     "journal": "Annu Int Conf IEEE Eng Med Biol Soc",
+     "first": "Ivanovic MD",
+     "doi": "10.1109/EMBC.2019.8856806"
+    },
+    {
+     "pmid": "30177367",
+     "year": "2018",
+     "title": "Wavelet leader multifractal analysis of heart rate variability in atrial fibrillation.",
+     "journal": "J Electrocardiol",
+     "first": "Gadhoumi K",
+     "doi": "10.1016/j.jelectrocard.2018.08.030"
+    },
+    {
+     "pmid": "29282836",
+     "year": "2018",
+     "title": "Geometric patterns of time-delay plots from different cardiac rhythms and arrhythmias using short-term EKG signals.",
+     "journal": "Clin Physiol Funct Imaging",
+     "first": "Borracci RA",
+     "doi": "10.1111/cpf.12494"
+    },
+    {
+     "pmid": "22255397",
+     "year": "2011",
+     "title": "Wireless monitoring of reconstructed 12-lead ECG in atrial fibrillation patients enables differential diagnosis of recurrent arrhythmias.",
+     "journal": "Annu Int Conf IEEE Eng Med Biol Soc",
+     "first": "Vukajlovic D",
+     "doi": "10.1109/IEMBS.2011.6091174"
+    },
+    {
+     "pmid": "21647641",
+     "year": "2011",
+     "title": "Feasibility of multiple short, 40-s, intra-procedural ECG recordings to detect immediate changes in heart rate variability during catheter ablation for arrhythmias.",
+     "journal": "J Interv Card Electrophysiol",
+     "first": "Lim PB",
+     "doi": "10.1007/s10840-011-9580-2"
+    },
+    {
+     "pmid": "17470991",
+     "year": "2007",
+     "title": "Atrial wave detection algorithm for discovery of some rhythm abnormalities.",
+     "journal": "Physiol Meas",
+     "first": "Dotsinsky I",
+     "doi": "10.1088/0967-3334/28/5/012"
+    },
+    {
+     "pmid": "2675223",
+     "year": "1989",
+     "title": "[Sudden death in the Wolff-Parkinson-White syndrome].",
+     "journal": "Rev Esp Cardiol",
+     "first": "García-Cosío Mir F",
+     "doi": ""
+    }
+   ]
+  }
+ }
+}

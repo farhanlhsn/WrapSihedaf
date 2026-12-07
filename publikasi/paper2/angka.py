@@ -10,6 +10,8 @@ Sumber:
   cache/dataset_v2_detector.npz               label dan rekaman window AFDB (recall 08378 untuk P0/P1/P2)
   publikasi/paper2/penilaian_gelombang_p.json penilaian visual strip dari cek_gelombang_p.py
   cache/v16.1, v16.5, v13 ringkasan.json      mitigasi eksploratif (Tabel II): gerbang ECGFounder D-0, aturan episode 30 s;
+  cache/publikasi/paper2/tambahan.json        sebaran prediksi di flutter 08378 per konfigurasi, cakupan conformal (tambahan.py)
+  cache/publikasi/paper2/latihan_v11.json     EKG latihan fisik untuk enam konfigurasi v11 yang tidak dijalankan v3.3 (latihan_v11.py)
                                               metrik episode dihitung ulang dengan v16.5 episode.py (paritas di-assert)
 
 Jalankan dari root repo:  python publikasi/paper2/angka.py
@@ -138,6 +140,12 @@ def kumpulkan():
             afdb[key] = dict(mf=v8["afdb"]["rows"][k]["Macro-F1"], r08=v8["afdb"]["afl_recall"][k][6],
                              d=v8["afdb"]["pairs"][k]["Macro-F1"])
     assert abs(afdb["p2"]["mf"][0] - v32["nested"]["v31_point"]) < 1e-9
+    # sebaran prediksi pada window flutter 08378 (tambahan.py): recall AFL harus sama dengan ringkasan tiap versi
+    tb = load("cache/publikasi/paper2/tambahan.json")
+    for key in afdb:
+        p08 = tb["konfigurasi"][key]["08378"]
+        assert abs(p08[2] - afdb[key]["r08"]) < 1e-6, (key, p08, afdb[key]["r08"])
+        afdb[key]["p08"] = p08
 
     # ── sinus takikardia klinis (Chapman, label dokter) ─────────────────
     st = v8["chapman"]["st_bands"]
@@ -172,6 +180,17 @@ def kumpulkan():
         assert abs(out["dev"]["alarm"] - u["alarm"]) < 1e-12 and out["dev"]["n"] == u["n"] and out["dev"]["subjek"] == u["subjek"]
         out["banding"] = u["banding"]
         latihan[key] = out
+    # enam konfigurasi AFDB-only yang tidak dijalankan v3.3 (latihan_v11.py); alurnya dibuktikan mengulang TCN bobot penuh v3.3
+    lv = load("cache/publikasi/paper2/latihan_v11.json")
+    cek = lv.pop("tcn_f_cek")
+    for nama in ("dev", "man"):
+        assert abs(cek[nama]["alarm"] - latihan["tcn_f"][nama]["alarm"]) < 1e-12 and cek[nama]["n"] == latihan["tcn_f"][nama]["n"]
+    assert abs(cek["banding"]["delta"] - latihan["tcn_f"]["banding"]["delta"]) < 1e-12
+    for key, row in lv.items():
+        assert key not in latihan and row["dev"]["n"] == latihan["p2"]["dev"]["n"]
+        assert row["paritas"]["argmax_sama_min"] >= 0.999 and max(row["paritas"]["selisih_oof"], row["paritas"]["selisih_stres"]) < 1e-3
+        latihan[key] = dict(dev=row["dev"], man=row["man"], banding=row["banding"])
+    assert set(latihan) == {k for k, *_ in MODELS}
     # per pita detak untuk P2 (gabungan ketiga sumber)
     alarm_p2 = (P["v31"] != 0).mean(0)
     # Bandingkan segmen EPFL/Wrist yang sama, lolos dan ≥120 bpm di kedua mode.
@@ -219,7 +238,10 @@ def kumpulkan():
     return dict(bpms=bpms.tolist(), sint=sint, afdb120=afdb120, afdb_n=afdb_n, n_normal_afdb=n_normal_afdb,
                 cv_afdb=v32["cv_desc"], afdb=afdb, chap=chap, chap_n=chap_n, latihan=latihan, pita=pita,
                 per_sumber=per_sumber, detektor=detektor, n_subj_total=n_subj_total, aturan=aturan, abstain=abstain,
-                p2_berpasangan=p2_berpasangan, n_synth=v32["n_synth"], afl_share=v32["afl_share_suspect"])
+                p2_berpasangan=p2_berpasangan, n_synth=v32["n_synth"], afl_share=v32["afl_share_suspect"],
+                conformal=tb["conformal_p2"], n_08378=tb["n_08378"],
+                latih=dict(n_syn=v7["n_syn"], afdb=v8["n_train"]["afdb"], chapman=v8["n_train"]["chapman"],
+                           gabung=v8["n_train"]["afdb_chapman"], bersih=v8["n_train"]["afdb_chapman_bersih"]))
 
 
 def kumpulkan_fondasi(A):
@@ -286,7 +308,7 @@ def kumpulkan_fondasi(A):
     return dict(
         latihan={k: dict(alarm=lat[s]["alarm"], ci=lat[s]["ci"], lt100=lat[s]["pita"]["0–100 bpm"]["alarm"])
                  for k, s in (("p2", "v3.1 paket"), ("d0", "D-0"))},
-        n_latihan=lat["D-0"]["n"],
+        n_latihan=lat["D-0"]["n"], n_icentia=v161["n"]["icentia"], n_icentia_pasien=v161["n"]["icentia_pasien"],
         stach={"p2": v161["ptbxl_kelas"]["v3.1 paket"]["STACH"], "d0": v161["ptbxl_kelas"]["D-0"]["STACH"]},
         n_stach=v13["n"]["ptbxl_st"],
         afdb={k: dict(se=afdb[s]["Se"][0], sp=afdb[s]["Sp"][0]) for k, s in (("p2", "v3.1"), ("d0", "D-0"))},
@@ -371,12 +393,40 @@ def tulis_tex(A):
         b = L[key]["banding"]
         m[f"ex{nama}"] = pc(L[key]["dev"]["alarm"], 1)
         m[f"d{nama}"] = f"$-${100 * abs(b['delta']):.1f}"
+        assert b["delta"] < 0 and b["ci"][1] < 0
+        m[f"dci{nama}"] = f"[$-${100 * abs(b['ci'][0]):.1f}, $-${100 * abs(b['ci'][1]):.1f}]"
+        m[f"al{nama}"] = pc(1 - F[key]["p08"][0])
         m[f"r{nama}"] = f"{F[key]['r08']:.2f}"
         dm = F[key]["d"]
         m[f"mfd{nama}"] = (f"{dm[0]:+.3f}".replace("-", "$-$").replace("+", "$+$"))
         m[f"mfp{nama}"] = f"{dm[3]:.2f}" if len(dm) > 3 else ""
     m["rPtwo"] = f"{F['p2']['r08']:.2f}"
     m["rPzero"] = f"{F['p0']['r08']:.2f}"
+    # flutter 08378: alarm (AF atau AFL) vs recall kelas AFL
+    G = A["fondasi"]
+    assert A["n_08378"] == G["n_afl"]["r08378"]
+    assert abs((1 - F["p2"]["p08"][0]) - G["afl_alarm"]["p2"]["r08378"]) < 1e-9      # sama dengan Tabel II
+    var = ("v7a", "v7b", "v8a", "v8c")
+    m["alPtwo"] = pc(1 - F["p2"]["p08"][0])
+    m["alVarMin"], m["alVarMax"] = pc(min(1 - F[k]["p08"][0] for k in var)), pc(max(1 - F[k]["p08"][0] for k in var))
+    m["afVeightA"] = pc(F["v8a"]["p08"][1])
+    assert F["v8a"]["p08"][2] == 0
+    # conformal di AFDB (P2)
+    Cf = A["conformal"]
+    assert Cf["ukuran_himpunan"][2] == 0 and Cf["ukuran_himpunan"][3] == 0 and max(Cf["ambang_fold"][2], Cf["ambang_paket"]) < 0.5
+    m["confCov"], m["confCovAfl"] = pc(Cf["cakupan"], 1), pc(Cf["cakupan_per_kelas"]["AFL"])
+    m["confSingle"], m["confEmpty"] = pc(Cf["ukuran_himpunan"][1], 1), pc(Cf["ukuran_himpunan"][0], 1)
+    m["confQmin"], m["confQmax"] = f"{Cf['ambang_fold'][0]:.2f}", f"{Cf['ambang_fold'][2]:.3f}"
+    # data tambahan varian training (rata-rata window latih per fold)
+    T = A["latih"]
+    assert len(set(T["n_syn"])) == 1
+    m["nSynFold"] = f"{T['n_syn'][0]:,}"
+    m["pctSynFold"] = f"{100 * T['n_syn'][0] / sum(T['afdb']):.1f}"
+    m["nAfdbFold"] = f"{round(sum(T['afdb']), -2):,.0f}"
+    m["nChapFold"] = f"{round(sum(T['chapman']), -2):,.0f}"
+    m["nChapAflFold"] = f"{round(T['chapman'][2], -2):,.0f}"
+    assert abs(T["bersih"][2] - T["afdb"][2]) < 1e-6 and abs(T["gabung"][2] - T["afdb"][2] - T["chapman"][2]) < 1e-6
+    m["nIcentiaWin"], m["nIcentiaPat"] = f"{G['n_icentia']:,}", f"{G['n_icentia_pasien']:,}"
     D = A["detektor"]
     m["lolosDev"], m["lolosMan"] = f"{D['lolos_epfl_dev']:.0f}", f"{D['lolos_epfl_man']:.0f}"
     m["cvDev"], m["cvMan"] = f"{D['cv_epfl_dev']:.3f}", f"{D['cv_epfl_man']:.3f}"
@@ -400,7 +450,7 @@ def tulis_tex(A):
     for key, g, lab, *_ in MODELS:
         if g != grup_lama:
             judul = "Trained on AFDB only" if g == "afdb" else "Trained with sinus-tachycardia examples (MicroTransformer, soft weights)"
-            rows.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{judul}}}}} \\\\")
+            rows.append(f"\\multicolumn{{8}}{{@{{}}l}}{{\\textit{{{judul}}}}} \\\\")
             grup_lama = g
         thr = thr_txt(S[key]["thr"]) + ("$^{a}$" if S[key]["tidak_monoton"] else "")
         hi = pc(A["afdb120"][key])
@@ -414,7 +464,8 @@ def tulis_tex(A):
         else:
             ex = mn = "--"
         r8 = f"{F[key]['r08']:.2f}"     # Macro-F1 AFDB per model sengaja tidak ditabelkan: sudah dilaporkan di paper 1
-        rows.append(f"{lab} & {thr} & {hi} & {ch} & {ex} & {mn} & {r8} \\\\")
+        a8 = pc(1 - F[key]["p08"][0])
+        rows.append(f"{lab} & {thr} & {hi} & {ch} & {ex} & {mn} & {r8} & {a8} \\\\")
     m["tabelUtama"] = "\n" + "\n".join(rows) + "\n"
 
     # Tabel II: mitigasi eksploratif (P2 vs gerbang ECGFounder D-0)
@@ -425,7 +476,7 @@ def tulis_tex(A):
         ("Exercise $\\geq$120\\,bpm: alarm (\\%)", f"{pc(G['latihan']['p2']['alarm'], 1)} {ci(G['latihan']['p2']['ci'])}",
          f"{pc(G['latihan']['d0']['alarm'], 1)} {ci(G['latihan']['d0']['ci'])}"),
         ("Exercise $<$100\\,bpm: alarm (\\%)", pc(G["latihan"]["p2"]["lt100"], 1), pc(G["latihan"]["d0"]["lt100"], 1)),
-        ("Exercise: false alarms/h", f"{epL[0]['p2']['palsu_per_jam']:.1f}", f"{epL[0]['d0']['palsu_per_jam']:.1f}"),
+        ("Exercise: presumed false alarms/h", f"{epL[0]['p2']['palsu_per_jam']:.1f}", f"{epL[0]['d0']['palsu_per_jam']:.1f}"),
         ("\\quad with 30\\,s rule", f"{epL[30]['p2']['palsu_per_jam']:.1f}", f"{epL[30]['d0']['palsu_per_jam']:.1f}"),
         (f"PTB-XL sinus tach.\\ ($n$={G['n_stach']}): alarm (\\%)", pc(G["stach"]["p2"], 1), pc(G["stach"]["d0"], 1)),
         ("AFDB Normal 110--120\\,bpm: alarm (\\%)", pc(G["normal110"]["p2"], 1), pc(G["normal110"]["d0"], 1)),
@@ -433,10 +484,10 @@ def tulis_tex(A):
         ("AFDB specificity (window)", n3(G["afdb"]["p2"]["sp"]), n3(G["afdb"]["d0"]["sp"])),
         ("AFDB episodes $\\geq$30\\,s found (30\\,s rule)", n3(epA[30]["p2"]["se_episode_30"]), n3(epA[30]["d0"]["se_episode_30"])),
         ("AFDB false alarms/h (30\\,s rule)", f"{epA[30]['p2']['palsu_per_jam']:.2f}", f"{epA[30]['d0']['palsu_per_jam']:.2f}"),
-        (f"AFDB AFL windows ($n$={G['n_afl']['semua']:,}): alarmed", f"{G['afl_alarm']['p2']['semua']:.2f}",
-         f"{G['afl_alarm']['d0']['semua']:.2f}"),
-        (f"\\quad 08378, 2:1 flutter ($n$={G['n_afl']['r08378']})", f"{G['afl_alarm']['p2']['r08378']:.2f}",
-         f"{G['afl_alarm']['d0']['r08378']:.2f}"),
+        (f"AFDB AFL windows ($n$={G['n_afl']['semua']:,}): alarm (\\%)", pc(G['afl_alarm']['p2']['semua'], 1),
+         pc(G['afl_alarm']['d0']['semua'], 1)),
+        (f"\\quad 08378, fast regular flutter ($n$={G['n_afl']['r08378']}): alarm (\\%)", pc(G['afl_alarm']['p2']['r08378'], 1),
+         pc(G['afl_alarm']['d0']['r08378'], 1)),
         ("Icentia11k sensitivity (window)", n3(G["icentia_se"]["p2"]), n3(G["icentia_se"]["d0"])),
     ]
     m["tabelMitigasi"] = "\n" + "\n".join(f"{a} & {b} & {c} \\\\" for a, b, c in baris2) + "\n"
@@ -568,28 +619,35 @@ def gambar_tradeoff(A):
     L, F = A["latihan"], A["afdb"]
     fig = plt.figure(figsize=(3.5, 2.3))
     ax = fig.add_axes([0.13, 0.17, 0.84, 0.70])
-    nama = {"p0": "P0", "p1": "P1", "p2": "P2", "bigru_s": "BiGRU s", "bigru_f": "BiGRU f", "tcn_f": "TCN f",
+    # sumbu y = alarm (AF atau AFL) pada window flutter 08378; P0–P2 berimpit di 100% dan diberi satu label
+    nama = {"p0": "", "p1": "", "p2": "P0, P1, P2", "bigru_s": "BiGRU s", "bigru_f": "BiGRU f", "tcn_f": "TCN f",
+            "tcn_s": "TCN s", "it_s": "IT s", "it_f": "IT f", "mr": "MiniRocket", "xgb": "XGBoost", "svm": "SVM",
             "v7a": "ST 100–130", "v7b": "ST 100–160", "v8a": "Chapman", "v8c": "Chapman, no AFL"}
-    geser = {"p0": (4, 3), "p1": (4, -8), "p2": (-12, -9), "bigru_s": (-30, 2), "bigru_f": (-30, 5), "tcn_f": (-22, -8),
-             "v7a": (5, 2), "v7b": (6, 4), "v8a": (5, -2), "v8c": (-40, 5)}
+    geser = {"p0": (0, 0), "p1": (0, 0), "p2": (0, 4), "bigru_s": (0, 4), "bigru_f": (0, 4), "tcn_f": (0, 4),
+             "it_f": (0, 4), "svm": (0, 4), "tcn_s": (-4, -11), "it_s": (-14, -11), "xgb": (17, -3), "mr": (15, -2),
+             "v7a": (-34, 5), "v7b": (6, -8), "v8a": (6, 3), "v8c": (-22, -11)}
+    atas = {"p2", "bigru_s", "bigru_f", "tcn_f", "it_f", "svm"}        # titik di tepi atas: label dimiringkan
     for key, g, *_ in MODELS:
         if key not in L:
             continue
         c, mk = (BLUE, "o") if g == "afdb" else ((ORANGE, "s") if key.startswith("v7") else (GREEN, "^"))
-        x, y = 100 * L[key]["dev"]["alarm"], F[key]["r08"]
+        x, y = 100 * L[key]["dev"]["alarm"], 100 * (1 - F[key]["p08"][0])
         lo, hi = L[key]["dev"]["ci"]
         ax.errorbar(x, y, xerr=[[x - 100 * lo], [100 * hi - x]], fmt=mk, ms=4, color=c, ecolor=c, elinewidth=0.8,
                     capsize=0, zorder=3)
-        ax.annotate(nama[key], (x, y), xytext=geser[key], textcoords="offset points", fontsize=6, color=INK)
-    ax.set_xlim(50, 104)
-    ax.set_ylim(-0.04, 1.06)
+        miring = key in atas
+        ax.annotate(nama[key], (x, y), xytext=geser[key], textcoords="offset points", fontsize=6, color=INK,
+                    rotation=60 if miring else 0, rotation_mode="anchor", ha="left", va="bottom" if miring else "baseline")
+    ax.set_xlim(50, 106)
+    ax.set_ylim(0, 138)
+    ax.set_yticks(range(0, 101, 20))
     ax.set_xlabel("Alarm on exercise ECG ≥120 bpm (%, 95% CI)")
-    ax.set_ylabel("AFL recall, record 08378 (2:1)")
+    ax.set_ylabel("Alarm on fast, regular flutter, record 08378 (%)")
     ax.grid(color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.text(51, 1.03, "desired: low alarm, high recall", fontsize=6, color=MUTED, va="top")
+    ax.text(51, 108, "desired: few exercise alarms,\nflutter still alarmed", fontsize=6, color=MUTED, va="bottom")
     from matplotlib.lines import Line2D
     h = [Line2D([0], [0], color=BLUE, marker="o", ls="", ms=4, label="AFDB only"),
          Line2D([0], [0], color=ORANGE, marker="s", ls="", ms=4, label="+ synthetic ST"),

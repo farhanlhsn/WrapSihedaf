@@ -91,6 +91,15 @@ jadi kedua fitur spektral itu tidak memisahkan AFL dari AFIB secara konsisten an
 - Target Macro-F1 3 kelas ≥ 0,90 tetap tidak tercapai dengan informasi yang ada. Macro-F1 2 kelas (AF/AFL vs Normal) ±0,93 (perkiraan,
   belum dengan bias 2 kelas dan CI) adalah jalur yang sejalan dengan literatur.
 
+## Status Definition of Done
+
+v12 sengaja **tidak** punya notebook dan laporan PDF (butir 1, 3–5 Definition of Done AGENTS.md). Versi ini berhenti di gerbang yang
+ditetapkan sebelum hasil, sehingga training fusi, CV bersarang, dan perbandingan berpasangan dengan v3.1 tidak pernah dijalankan.
+Tidak ada metrik klasifikasi yang bisa dilaporkan, dan uji stres takikardia tidak relevan karena tidak ada model.
+
+Hasil yang ada adalah hasil gerbang: tabel di atas, `RANCANGAN.md` bagian 13, dan `cache/v12/gerbang*.json`. Semuanya bisa
+diulang dengan perintah di bagian "Menjalankan". Bila v12 dilanjutkan, notebook dan PDF dibuat di versi baru (pola pra-registrasi v15), bukan di folder ini.
+
 ## Lingkungan
 
 PC CachyOS, RAM 15 GB, venv `~/.venvs/sihedaf-v11` (Python 3.13, numpy 2.5.4, scipy 1.18.1); bukti pembaca lewat `uv run --with wfdb`.

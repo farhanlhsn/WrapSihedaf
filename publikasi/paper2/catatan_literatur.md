@@ -304,6 +304,38 @@ Bahan dasarnya sudah dikenal. Sinus takikardia sebagai sumber positif palsu dete
 **kuantifikasi dan kritik benchmark**, bukan penemuan fenomena. Kalimat yang aman: "we found no prior study that
 quantified…". Kalimat seperti "first to show that sinus tachycardia causes false AF alarms" tidak aman.
 
+### 3.1 Penelusuran PubMed terdokumentasi (29 November 2026, untuk versi jurnal)
+
+Pencarian di atas tidak mencatat kueri persis dan jumlah hasilnya. Ini versi yang bisa diulang: skrip `jurnal/pubmed_cari.py`
+(E-utilities, field `[tiab]`), hasil mentah (PMID, judul, jurnal, DOI) di `jurnal/pubmed_2026-11-29.json`.
+
+| Kueri | Isi | Hasil |
+|---|---|---|
+| Q1 | (RR interval / inter-beat interval / HRV) × (AF / AFL) × "sinus tachycardia" | 14 |
+| Q2 | AF × (detection / classifier / algorithm) × (exercise / physical activity) × (false positive / false alarm / specificity) × (ECG / wearable) | 5 |
+| Q3 | (MIT-BIH / AFDB) × (AF / AFL) × (sinus tachycardia / exercise / out-of-distribution / external validation / generalization) | 15 |
+| Q4 | AFL × (RR interval / inter-beat) × (detection / classification / deep/machine learning) | 13 |
+
+Semua judul dibaca; abstrak dibaca untuk yang relevan. Tidak ada satu pun yang mengukur alarm model RR hasil latih AFDB pada sinus
+takikardia. Yang relevan untuk versi jurnal:
+
+- **tse1999** (sudah ada): muncul lagi di Q1. Satu-satunya studi yang menguji deteksi AF saat sinus takikardia akibat latihan, tetapi
+  pada algoritme defibrilator implan.
+- **Nakano 2026**, JMIR Med Inform, doi:10.2196/91960, PMID 42497361 (**baru**): CNN pada histogram RR untuk Holter wearable berbentuk
+  pakaian. Validasi eksternalnya di **AFDB**, dengan interval flutter dibuang. Tidak ada uji sinus takikardia. Contoh terkini bahwa AFDB
+  masih dipakai sebagai validasi eksternal model RR wearable; cocok untuk Pendahuluan.
+- **Ivanovic 2019**, EMBC, doi:10.1109/EMBC.2019.8856806, PMID 31946242 (baru untuk paper 2; **sudah ada dan terverifikasi di
+  `paper1/refs.bib`**): DL berbasis RR untuk AF/AFL/SR dengan spesifisitas tinggi. Pembanding langsung untuk klasifikasi 3 kelas dengan
+  AFL dari RR saja.
+- **Faust 2021**, Diagnostics, doi:10.3390/diagnostics11081446 (sudah ada di `paper1/refs.bib`): deteksi aritmia dari RR interval.
+- **Borracci 2018**, Clin Physiol Funct Imaging, doi:10.1111/cpf.12494 (kandidat): bentuk plot tunda-waktu RR per ritme, termasuk sinus
+  takikardia dan AFL/takikardia atrium. Relevan untuk argumen bahwa ST dan AFL teratur mirip dari RR saja.
+- Algoritme ICD (mis. Lewandowski 2013, PMID 24047490) sudah lama memakai kriteria onset/stabilitas untuk membedakan sinus takikardia.
+  Satu kalimat di Pendahuluan cukup: masalahnya dikenal di perangkat implan, tetapi belum diukur untuk model RR hasil latih AFDB.
+
+Kesimpulan tidak berubah: tetap "we found no study that quantified ...", dengan tse1999 dan Nakano 2026 disitasi. DOI kandidat baru belum
+dicek ke CrossRef (lakukan saat memasukkan ke `refs.bib`). Google Scholar dan Scopus masih belum dicari.
+
 ---
 
 ## 4. Yang belum atau tidak bisa diverifikasi

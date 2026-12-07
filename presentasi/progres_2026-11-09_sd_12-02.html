@@ -1,0 +1,536 @@
+<title>Progres SIHEDAF 9 November–2 Desember</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: satu kolom baca ±72ch; tiap "babak" kerja = satu blok dengan label kiri, angka kunci di kanan saat lebar. */
+:root {
+  --navy: #172B43;
+  --teal: #008B83;
+  --bg: #F6F8F9;
+  --surface: #FFFFFF;
+  --fg: #172B43;
+  --muted: #56677A;
+  --line: #D9E1E6;
+  --accent: #008B83;
+  --accent-soft: #E3F2F1;
+  --d-blue: #2a78d6;
+  --d-orange: #eb6834;
+  --d-green: #1baf7a;
+  --good: #1a8f63;
+  --bad: #c2492a;
+  --neutral: #7a8794;
+  --trace: #008B83;
+  --grid: #E6ECEF;
+  --f-display: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  --f-body: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1B29; --surface: #16263A; --fg: #E6EDF3; --muted: #9DB0C2; --line: #2A3F57;
+    --accent: #2EC4B9; --accent-soft: #143A3C; --good: #3cc58e; --bad: #f08060; --neutral: #8e9cab;
+    --trace: #2EC4B9; --grid: #1F3349; --d-blue: #5b9be6; --d-orange: #f08455; --d-green: #34c890;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1B29; --surface: #16263A; --fg: #E6EDF3; --muted: #9DB0C2; --line: #2A3F57;
+  --accent: #2EC4B9; --accent-soft: #143A3C; --good: #3cc58e; --bad: #f08060; --neutral: #8e9cab;
+  --trace: #2EC4B9; --grid: #1F3349; --d-blue: #5b9be6; --d-orange: #f08455; --d-green: #34c890;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+p { margin: 0; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600;
+}
+
+/* Hero */
+header.hero { background: var(--navy); color: #fff; }
+header.hero .wrap { padding-block: 48px 40px; display: grid; gap: 20px; }
+header.hero .eyebrow { color: #7fd6cf; }
+header.hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -.01em; max-width: 20ch; }
+header.hero .lede { font-size: 18px; color: #C9D6E2; max-width: 62ch; }
+.trace { width: 100%; height: 70px; display: block; }
+.trace .bg-grid { stroke: #24405f; stroke-width: 1; }
+.trace path.ecg { fill: none; stroke: #2EC4B9; stroke-width: 2; stroke-linejoin: round; }
+.trace text { fill: #7fd6cf; font-family: var(--f-mono); font-size: 11px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 13px; color: #9fb4c8; }
+
+/* Kartu angka */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: -28px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; display: grid; gap: 6px; align-content: start;
+}
+.kpi .num { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .num small { font-size: 15px; font-weight: 600; color: var(--muted); }
+.kpi .lab { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.kpi .tag { font-family: var(--f-mono); font-size: 11.5px; color: var(--accent); }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+
+main section { padding-block: 44px 8px; }
+.sec-head { display: grid; gap: 8px; margin-bottom: 20px; max-width: 72ch; }
+.sec-head h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; }
+.sec-head p { color: var(--muted); }
+
+/* Jawaban singkat */
+.answer {
+  background: var(--accent-soft); border-radius: 10px; padding: 20px 22px;
+  display: grid; gap: 10px; max-width: 80ch;
+}
+.answer ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+/* Babak kerja */
+.track { border-top: 1px solid var(--line); padding-block: 26px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+.track:last-child { border-bottom: 1px solid var(--line); }
+.track .side { display: grid; gap: 6px; align-content: start; }
+.track .side .when { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.track .side h3 { font-size: 19px; font-weight: 700; }
+.track .body { display: grid; gap: 14px; min-width: 0; }
+.track .q { font-weight: 600; }
+@media (max-width: 720px) { .track { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+.vers { display: grid; gap: 10px; }
+.ver { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; }
+.ver .id { font-family: var(--f-mono); font-size: 13px; font-weight: 600; color: var(--accent); }
+.ver .txt { font-size: 15px; }
+.ver .txt b { font-weight: 600; }
+@media (max-width: 560px) { .ver { grid-template-columns: minmax(0, 1fr) auto; } .ver .id { grid-column: 1 / -1; } }
+
+.pill {
+  font-family: var(--f-mono); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor;
+}
+.pill.ok { color: var(--good); }
+.pill.no { color: var(--bad); }
+.pill.mid { color: var(--neutral); }
+
+.lesson { font-size: 14.5px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; }
+
+/* Grafik */
+.chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 10px; }
+.chart-card h3 { font-size: 16px; font-weight: 700; }
+.chart-card .note { font-size: 13px; color: var(--muted); }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll svg { display: block; min-width: 560px; width: 100%; height: auto; }
+svg text { font-family: var(--f-body); fill: var(--fg); }
+svg .t-muted { fill: var(--muted); }
+svg .t-mono { font-family: var(--f-mono); }
+
+/* Tabel */
+.tbl-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+td.n { text-align: right; font-family: var(--f-mono); }
+th.n { text-align: right; }
+td .win { color: var(--good); font-weight: 600; }
+td .lose { color: var(--bad); font-weight: 600; }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Diskusi */
+.asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .asks { grid-template-columns: minmax(0, 1fr); } }
+.ask { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.ask h3 { font-size: 16px; font-weight: 700; }
+.ask p { font-size: 14.5px; color: var(--muted); }
+
+.plan { display: grid; gap: 0; }
+.plan-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+.plan-row:last-child { border-bottom: 1px solid var(--line); }
+.plan-row .d { font-family: var(--f-mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+@media (max-width: 480px) { .plan-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+ul.lim { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 80ch; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { width: 14px; height: 14px; }
+.wk { font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+.vd { font-weight: 600; }
+.vd.ok { color: var(--good); } .vd.no { color: var(--bad); } .vd.mid { color: var(--neutral); } .vd.ref { color: var(--accent); }
+tr.grp td { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+tr.refrow td { font-weight: 600; }
+td.wrap { white-space: normal; min-width: 220px; color: var(--muted); font-size: 13.5px; }
+.recs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .recs { grid-template-columns: minmax(0, 1fr); } }
+.rec { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.rec.main { border: 2px solid var(--accent); }
+.rec .role { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.rec h3 { font-size: 20px; font-weight: 800; }
+.rec dl { margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.rec dt { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.rec dd { margin: 0; overflow-wrap: anywhere; }
+.avoid { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; display: grid; gap: 8px; }
+.avoid h3 { font-size: 16px; font-weight: 700; }
+.avoid ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
+.exps { display: grid; }
+.exp-grp { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 600; padding-block: 18px 8px; }
+.exp { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 300px); gap: 6px 18px; padding-block: 12px; border-top: 1px solid var(--line); align-items: start; }
+.exp .id { font-family: var(--f-mono); font-size: 13.5px; font-weight: 600; color: var(--accent); }
+.exp .do { display: grid; gap: 3px; font-size: 14.5px; }
+.exp .do b { font-weight: 600; }
+.exp .res { font-size: 14px; display: grid; gap: 5px; justify-items: start; }
+@media (max-width: 760px) { .exp { grid-template-columns: minmax(0, 1fr); } }
+footer { padding-block: 40px 56px; color: var(--muted); font-size: 13px; }
+footer .wrap { display: grid; gap: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">SIHEDAF · laporan progres</div>
+    <h1>Apa yang kami kerjakan 9 November – 2 Desember 2026</h1>
+    <p class="lede">Kami menyelesaikan rantai uji detektor AF 2 kelas sampai ke data wearable, mengukur kelemahannya, mencoba dua
+      perbaikan front-end yang ternyata tidak lolos, lalu mengalihkan kedua paper dari konferensi ke jurnal. Semua klaim tetap
+      memakai rancangan yang dikunci sebelum data dibuka dan perbandingan berpasangan dengan paket produksi v3.1.</p>
+    <svg class="trace" viewBox="0 0 1000 70" preserveAspectRatio="none" role="img" aria-label="Ilustrasi jejak EKG: ritme sinus teratur lalu berubah menjadi AF yang tidak teratur">
+      <g class="bg-grid"><line x1="0" y1="35" x2="1000" y2="35"/></g>
+      <path class="ecg" d="M0 45 L40 45 L48 42 L56 45 L66 45 L70 50 L76 8 L82 58 L88 45 L110 45 L122 38 L136 45
+        L170 45 L178 42 L186 45 L196 45 L200 50 L206 8 L212 58 L218 45 L240 45 L252 38 L266 45
+        L300 45 L308 42 L316 45 L326 45 L330 50 L336 8 L342 58 L348 45 L370 45 L382 38 L396 45
+        L430 45 L438 42 L446 45 L456 45 L460 50 L466 8 L472 58 L478 45 L500 45 L512 38 L526 45
+        L540 46 L548 43 L556 47 L564 44 L570 50 L576 10 L582 58 L588 45 L596 47 L604 43 L612 46
+        L626 50 L632 12 L638 57 L644 45 L652 47 L660 43 L668 46 L676 44 L684 47 L692 43 L700 46 L708 44
+        L714 50 L720 9 L726 58 L732 45 L740 47 L748 43 L752 50 L758 11 L764 57 L770 45 L778 47 L786 43
+        L794 46 L802 44 L810 47 L818 43 L826 46 L834 44 L842 47 L850 43 L856 50 L862 10 L868 58 L874 45
+        L882 47 L890 43 L898 50 L904 12 L910 57 L916 45 L930 47 L944 43 L958 46 L972 44 L1000 45"/>
+      <text x="4" y="66">sinus teratur</text>
+      <text x="996" y="66" text-anchor="end">AF tidak teratur</text>
+    </svg>
+    <div class="meta">
+      <span>8 versi ditutup (v3.4, v16.4–v16.9, v18)</span>
+      <span>Paper 2 terkirim ke HISS, 29 Nov 2026</span>
+      <span>Paper 1: draf jurnal PMEA</span>
+      <span>Paket produksi: tetap v3.1</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi">
+      <span class="tag">v16.7 · wearable Icentia11k</span>
+      <span class="num">0,940 <small>Se episode</small></span>
+      <span class="lab">S1 di 300 pasien AF; alarm palsu 0,50/jam di 300 pasien tanpa AF (v3.1 + 30 s: 0,899 dan 2,33/jam).</span>
+    </div>
+    <div class="kpi">
+      <span class="tag">v16.5 · EKG olahraga asli</span>
+      <span class="num">0,13 <small>palsu/jam</small></span>
+      <span class="lab">alarm AF palsu S1 saat latihan fisik. v3.1 dengan aturan 30 s yang sama: 8,82 per jam.</span>
+    </div>
+    <div class="kpi">
+      <span class="tag">v16.9 · sinus bradikardia</span>
+      <span class="num">8,89 <small>palsu/jam</small></span>
+      <span class="lab">kelemahan S1 di LTAFDB (v3.1: 0,48). 90% episode palsu berasal dari 3 subjek.</span>
+    </div>
+    <div class="kpi">
+      <span class="tag">Publikasi</span>
+      <span class="num">2 <small>naskah jurnal</small></span>
+      <span class="lab">Paper 2 sedang ditinjau HISS. Paper 1 diubah dari konferensi ke draf Physiological Measurement.</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Jawaban singkat</div>
+      <h2>Empat hal yang kami pelajari</h2>
+    </div>
+    <div class="answer">
+      <ul>
+        <li><b>Untuk deteksi AF 2 kelas, sistem terbaik sekarang adalah S1.</b> S1 = ECGFounder dengan ambang −1 (D-1) ditambah aturan
+          episode AF ≥ 30 detik. S1 lolos di sepuluh data Holter publik dan di data wearable Icentia11k (600 pasien), dengan alarm
+          palsu jauh lebih sedikit daripada v3.1.</li>
+        <li><b>Kelemahan S1 kini terukur.</b> Alarm palsu naik pada detak lambat (terutama &lt; 50 bpm), pada derau otot berat, dan
+          sensitivitas lebih rendah pada EKG pendek non-Holter. Ketiganya hanya bisa diperbaiki dengan rekaman perangkat SIHEDAF.</li>
+        <li><b>Dua perbaikan front-end tidak lolos.</b> Penyelarasan R-peak ke templat QRS (v3.4) dan gerbang kualitas sinyal (v16.8)
+          memperbaiki jitter dan derau elektroda, tetapi menurunkan sensitivitas AF atau tidak menolong derau otot.</li>
+        <li><b>Klasifikasi 3 kelas tetap v3.1.</b> Uji bias nested (v18) memastikan angka AFDB v3.1 tidak bocor: Macro-F1 berubah
+          hanya −0,002.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="rekomendasi">
+    <div class="sec-head">
+      <div class="eyebrow">Rekomendasi</div>
+      <h2>Model mana yang sebaiknya dipakai</h2>
+      <p>Tidak berubah untuk 3 kelas. Untuk 2 kelas, kandidat uji perangkat kini S1 (D-1 dengan aturan episode), bukan D-1 per window.</p>
+    </div>
+    <div class="recs">
+      <div class="rec main">
+        <span class="role">Dipakai sekarang · 3 kelas</span>
+        <h3>v3.1 (paket produksi)</h3>
+        <dl>
+          <div><dt>Isinya</dt><dd>MicroTransformer pada interval RR per window 10 detik dari detektor 50 Hz, bias kelas
+            [0; −0,5; −4,5].</dd></div>
+          <div><dt>Alasan</dt><dd>Belum ada yang lebih baik di AFDB 3 kelas. Bias nested (v18) memberi angka yang sama
+            (0,832 → 0,830).</dd></div>
+          <div><dt>Hati-hati</dt><dd>Sinus takikardia ≥ 120 bpm 98,4% dialarmkan sebagai AF (EKG olahraga asli).</dd></div>
+        </dl>
+      </div>
+      <div class="rec">
+        <span class="role">Kandidat uji perangkat · 2 kelas</span>
+        <h3>S1 = D-1 + episode ≥ 30 s</h3>
+        <dl>
+          <div><dt>Isinya</dt><dd>ECGFounder 1-lead beku pada EKG 50 Hz, AF bila skor &gt; −1, lalu alarm hanya bila window AF
+            berurutan mencakup ≥ 30 detik.</dd></div>
+          <div><dt>Alasan</dt><dd>Se episode 0,91–0,98 di data Holter, 0,940 di wearable; alarm palsu 0,50–0,89/jam di data
+            yang tidak dipakai memilih ambang atau aturan.</dd></div>
+          <div><dt>Hati-hati</dt><dd>Belum dikemas (butuh persetujuan). Detak &lt; 50 bpm, derau otot, EKG pendek. Tidak
+            membedakan AFL dari AFIB.</dd></div>
+        </dl>
+      </div>
+      <div class="rec">
+        <span class="role">Tidak direkomendasikan</span>
+        <h3>Front-end v3.4 dan gerbang v16.8</h3>
+        <dl>
+          <div><dt>v3.4</dt><dd>Jitter EKG olahraga 10,7 → 2,8 ms dan AFDB setara, tetapi sensitivitas AF turun 1–3 poin di data
+            eksternal (kriteria terkunci gagal).</dd></div>
+          <div><dt>v16.8</dt><dd>Gerbang templat QRS menolong derau elektroda, tidak menolong derau otot (1,36 → 1,34
+            alarm/jam).</dd></div>
+          <div><dt>Ke depan</dt><dd>Ide front-end berikutnya diuji di data perangkat, bukan data publik yang sudah dipakai.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Hasil utama</div>
+      <h2>Alarm palsu S1 vs v3.1, dengan aturan episode yang sama</h2>
+      <p>Episode AF palsu per jam rekaman non-AF, aturan ≥ 30 detik untuk keduanya. Sumbu logaritmik; garis putus-putus = target produk
+        1 alarm palsu per jam. Data bertanda ✱ tidak dipakai memilih ambang atau aturan.</p>
+    </div>
+    <div class="chart-card">
+      <div class="legend">
+        <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" style="fill:var(--d-blue)"/></svg>S1 (D-1 + 30 s)</span>
+        <span><svg viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" style="fill:var(--d-orange)"/></svg>v3.1 + 30 s</span>
+      </div>
+      <div class="chart-scroll"><div id="alarm"></div></div>
+      <p class="note">Sumber: README v16.5 (AFDB, LTAFDB, MIT-BIH, CPSC 2021, NSRDB, EDB, latihan fisik), v16.6 (SHDB-AF, afpdb, incartdb),
+        v16.7 (Icentia11k, pasien tanpa AF). S1 hanya di atas target di NSRDB (1,23/jam; 10 dari 18 subjek di atas 1/jam).</p>
+    </div>
+    <div class="chart-card" style="margin-top:16px">
+      <h3>Sensitivitas episode AF ≥ 30 detik</h3>
+      <div class="tbl-scroll"><table id="tbl-se"></table></div>
+      <p class="note">Episode yang terlewat terutama berdurasi 30–60 detik. Dihitung terhadap episode anotasi tanpa cek kualitas, S1 sedikit
+        di bawah v3.1 di AFDB dan SHDB-AF (analisis revisi paper 2).</p>
+    </div>
+  </section>
+
+  <section id="jalur">
+    <div class="sec-head">
+      <div class="eyebrow">Rincian kerja</div>
+      <h2>Empat jalur kerja</h2>
+      <p>Setiap versi punya README, rancangan yang dikunci (hash di logs), dan laporan PDF.</p>
+    </div>
+
+    <div class="track">
+      <div class="side"><span class="when">10 Nov</span><h3>Detektor AF 2 kelas: dari window ke episode</h3></div>
+      <div class="body">
+        <p class="q">D-1 per window sudah lolos di CPSC 2021. Bertahankah di orang sehat dan saat dihitung sebagai alarm per jam?</p>
+        <div class="vers">
+          <div class="ver"><span class="id">v16.4</span><span class="txt">NSRDB (orang sehat 24 jam) dan Georgia. Window yang dialarmkan
+            15,0% → <b>5,6%</b>; sinus takikardia klinis 50,4% → <b>2,0%</b>. Tetapi sensitivitas EKG klinis 10 detik lebih rendah
+            (0,706 vs 0,770).</span><span class="pill mid">3 dari 4 lolos</span></div>
+          <div class="ver"><span class="id">v16.5</span><span class="txt">Aturan episode ≥ 30 s. Alarm palsu turun di semua data; olahraga
+            8,82 → <b>0,13/jam</b>. NSRDB 1,23/jam, gagal tipis terhadap target 1,0.</span><span class="pill ok">langkah terbesar</span></div>
+          <div class="ver"><span class="id">v16.6</span><span class="txt">Memilih durasi dan celah lalu validasi di SHDB-AF, afpdb, incartdb.
+            Aturan 45 s yang terpilih gagal (Se 0,700). <b>S1 (30 s) lolos</b> sebagai analisis sekunder: Se 0,942, alarm palsu
+            0,77–0,89/jam.</span><span class="pill mid">utama gagal</span></div>
+          <div class="ver"><span class="id">v16.7</span><span class="txt">Uji konfirmasi di 600 pasien wearable Icentia11k (segmen baru):
+            Se 0,940, alarm palsu 0,50/jam; lebih baik dari v3.1 di keduanya.</span><span class="pill ok">terkonfirmasi</span></div>
+        </div>
+        <p class="lesson">Jangan memilih durasi aturan dengan sensitivitas untuk episode yang lebih pendek dari aturan itu (pelajaran v16.6).</p>
+      </div>
+    </div>
+
+    <div class="track">
+      <div class="side"><span class="when">10 Nov</span><h3>Kelemahan S1</h3></div>
+      <div class="body">
+        <p class="q">Di mana S1 masih salah, dan bisakah diperbaiki dari data publik?</p>
+        <div class="vers">
+          <div class="ver"><span class="id">v16.7</span><span class="txt">nstdb: derau SNR ≤ 6 dB tetap memicu 5–8 alarm/jam.</span>
+            <span class="pill no">derau</span></div>
+          <div class="ver"><span class="id">v16.8</span><span class="txt">Gerbang kualitas dari templat QRS. Derau otot (afpdb + ma 6 dB)
+            1,36 → 1,34 alarm/jam; hanya derau elektroda yang turun.</span><span class="pill no">gagal</span></div>
+          <div class="ver"><span class="id">v16.9</span><span class="txt">Sinus bradikardia LTAFDB: <b>8,89</b> alarm palsu/jam (v3.1 0,48), 90%
+            dari 3 subjek. Pada &lt; 50 bpm, S1 di atas 1/jam di 8 dari 10 data. Aturan "abaikan detak lambat" tidak bisa: 11–16%
+            window AF berdetak &lt; 60 bpm.</span><span class="pill no">kelemahan nyata</span></div>
+        </div>
+        <p class="lesson">Window yang dialarmkan teratur dan detaknya terdeteksi benar, jadi penyebabnya bentuk gelombang yang dilihat ECGFounder,
+          bukan RR. Uji perangkat wajib memuat rekaman tidur dan orang dengan detak istirahat rendah.</p>
+      </div>
+    </div>
+
+    <div class="track">
+      <div class="side"><span class="when">10 Nov</span><h3>Front-end detak</h3></div>
+      <div class="body">
+        <p class="q">Ide dari Tugas Akhir: detektor 50 Hz kadang melompat dari puncak R ke S. Apakah menyelaraskan R-peak ke templat QRS
+          membantu?</p>
+        <div class="vers">
+          <div class="ver"><span class="id">v3.4</span><span class="txt">Jitter EKG olahraga 10,7 → 2,8 ms; AFDB Macro-F1 0,832 → 0,842
+            (setara). Alarm saat aktivitas &lt; 100 bpm 20,4% → 17,7%. Tetapi sensitivitas AF turun tipis di MIT-BIH (F1) dan 1–3 poin di
+            empat data eksternal (F2). Sinus takikardia ≥ 120 bpm tetap ±96–98% dialarmkan.</span><span class="pill no">tidak direkomendasikan</span></div>
+        </div>
+        <p class="lesson">Mekanisme lompatan R/S terbukti, tetapi kriteria yang dikunci tidak lolos.</p>
+      </div>
+    </div>
+
+    <div class="track">
+      <div class="side"><span class="when">29 Nov – 2 Des</span><h3>Publikasi</h3></div>
+      <div class="body">
+        <p class="q">Dana lab belum pasti dan konferensi wajib membayar registrasi, jadi kedua paper dialihkan ke jurnal hybrid jalur
+          langganan (tanpa biaya).</p>
+        <div class="vers">
+          <div class="ver"><span class="id">Paper 2</span><span class="txt"><i>Sinus tachycardia is a blind spot of AFDB-trained RR-interval
+            AF/AFL classifiers</i>. Terkirim ke <b>Health Information Science and Systems</b> (Springer), koleksi trustworthy AI,
+            29 Nov. Bahan revisi yang diantisipasi sudah dihitung: batas detak, keterpisahan RR, detektor independen COSEn, sensitivitas
+            episode, dan bias nested (v18).</span><span class="pill mid">ditinjau</span></div>
+          <div class="ver"><span class="id">Paper 1</span><span class="txt"><i>Where did the F1 go?</i> ICIMPACT dibatalkan; disiapkan untuk
+            <b>Physiological Measurement</b> (IOP), 22 halaman. Ditambah: 17 konfigurasi model termasuk resampling, metrik deteksi detak
+            gaya EC57, dan analisis leave-one-patient-out.</span><span class="pill mid">draf</span></div>
+          <div class="ver"><span class="id">v18</span><span class="txt">50 model pasangan fold untuk bias yang nested sepenuhnya.
+            Macro-F1 AFDB berubah −0,002 [−0,007; 0,011]; angka naskah tidak perlu diganti.</span><span class="pill ok">tidak bocor</span></div>
+        </div>
+        <p class="lesson">Temuan baru paper 1: front-end lama hanya menemukan 69% detak referensi (detektor 50 Hz 95%). Keunggulan v3.1 atas
+          pipeline v1 menjadi tidak terbedakan bila salah satu dari tiga pasien AFL dikeluarkan, bukan hanya 04936.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Batasan</div>
+      <h2>Yang belum bisa kami simpulkan</h2>
+    </div>
+    <ul class="lim">
+      <li>Data publik Holter dan wearable yang relevan sudah terpakai. Titik kerja S1 (ambang, durasi, gerbang derau) tidak bisa lagi
+        dipilih dari data publik tanpa kebocoran.</li>
+      <li>S1 tidak membedakan AFL dari AFIB. Untuk 3 kelas belum ada yang lebih baik dari v3.1, dan AFDB hanya punya 7 pasien AFL.</li>
+      <li>Derau otot berat dan detak &lt; 50 bpm masih memicu alarm. Penyebabnya diketahui, solusinya belum.</li>
+      <li>Icentia11k berlisensi non-komersial, jadi hanya dipakai untuk evaluasi, tidak untuk melatih model produk.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Diskusi</div>
+      <h2>Yang kami butuhkan dari Bapak/Ibu pembimbing</h2>
+    </div>
+    <div class="asks">
+      <div class="ask"><h3>Keputusan produk</h3><p>Apakah deteksi AF 2 kelas (ada AF atau tidak) cukup untuk produk tahap awal? Bila ya,
+        kami minta persetujuan mengemas S1 sebagai paket uji perangkat terpisah, tanpa mengganti v3.1.</p></div>
+      <div class="ask"><h3>Rekaman perangkat berlabel</h3><p>Rekaman SIHEDAF berlabel dokter, termasuk tidur malam, olahraga, detak
+        istirahat rendah, dan gerakan (derau otot). Ini satu-satunya jalan untuk memilih titik kerja dan gerbang derau.</p></div>
+      <div class="ask"><h3>Masukan paper 1</h3><p>Masukan atas draf <i>Where did the F1 go?</i> sebelum dikirim ke Physiological
+        Measurement.</p></div>
+      <div class="ask"><h3>Etik</h3><p>Apakah analisis sekunder data publik (PhysioNet) memerlukan surat pembebasan dari komisi etik kampus?
+        Jurnal IOP meminta pernyataan etik saat submisi.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Rencana</div>
+      <h2>Langkah berikutnya</h2>
+    </div>
+    <div class="plan">
+      <div class="plan-row"><span class="d">Desember</span><span>Pembacaan akhir dan pernyataan etik paper 1, lalu submisi ke Physiological
+        Measurement.</span></div>
+      <div class="plan-row"><span class="d">Desember</span><span>Draf revisi paper 2 disiapkan sebelum review HISS datang, termasuk temuan
+        paper 1 yang relevan.</span></div>
+      <div class="plan-row"><span class="d">Saat data ada</span><span>Protokol uji perangkat dikunci lebih dulu (sistem, kondisi rekaman,
+        pelabelan, target alarm palsu per jam), baru rekaman perangkat dinilai.</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Sumber angka: README dan laporan PDF folder v3.4, v16.4–v16.9, v18 di repo WrapSihedaf, serta publikasi/paper1/jurnal dan
+      publikasi/paper2/revisi.</span>
+    <span>Alarm palsu per jam = episode AF terdeteksi yang tidak tumpang tindih dengan AF referensi, dibagi jam rekaman non-AF. Se episode =
+      fraksi episode AF ≥ 30 detik yang terdeteksi.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Episode AF palsu per jam, aturan 30 s. s = S1, r = v3.1 + 30 s. baru = data tidak dipakai memilih ambang/aturan.
+  var D = [
+    { d: "AFDB", j: "Holter, data latih", s: .12, r: 1.59, baru: false },
+    { d: "LTAFDB", j: "Holter 24 jam", s: .46, r: .94, baru: false },
+    { d: "MIT-BIH", j: "Holter", s: .20, r: 3.71, baru: false },
+    { d: "CPSC 2021", j: "Holter", s: .81, r: 2.98, baru: false },
+    { d: "NSRDB", j: "orang sehat 24 jam", s: 1.23, r: 3.57, baru: false },
+    { d: "EDB", j: "Holter, iskemia", s: .18, r: 1.02, baru: false },
+    { d: "Latihan fisik", j: "EKG olahraga asli", s: .13, r: 8.82, baru: false },
+    { d: "SHDB-AF", j: "Holter, 93 subjek", s: .87, r: 1.80, baru: true },
+    { d: "afpdb", j: "rekaman 30 menit, non-AF", s: .89, r: 2.21, baru: true },
+    { d: "incartdb", j: "12 lead, 30 menit", s: .77, r: 5.98, baru: true },
+    { d: "Icentia11k", j: "wearable, 300 tanpa AF", s: .50, r: 2.33, baru: true }
+  ];
+  function f(x, d) { return x.toFixed(d).replace(".", ","); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  var L = 190, R = 700, A = Math.log10(.1), B = Math.log10(10), rh = 36, top = 12;
+  function x(v) { return L + (Math.log10(v) - A) / (B - A) * (R - L); }
+  var body = "", y = top;
+  D.forEach(function (r) {
+    y += rh;
+    var cy = y - 12;
+    body += '<text x="0" y="' + (cy - 1) + '" font-size="13.5" font-weight="600">' + esc(r.d) + (r.baru ? ' <tspan style="fill:var(--accent)">✱</tspan>' : "") + '</text>';
+    body += '<text x="0" y="' + (cy + 14) + '" font-size="11.5" class="t-muted">' + esc(r.j) + '</text>';
+    body += '<line x1="' + x(r.s) + '" y1="' + cy + '" x2="' + x(r.r) + '" y2="' + cy + '" style="stroke:var(--line);stroke-width:3"/>';
+    body += '<rect x="' + (x(r.r) - 5) + '" y="' + (cy - 5) + '" width="10" height="10" style="fill:var(--d-orange)"/>';
+    body += '<circle cx="' + x(r.s) + '" cy="' + cy + '" r="5.5" style="fill:var(--d-blue)"/>';
+    body += '<text x="' + (R + 16) + '" y="' + (cy + 4) + '" font-size="12.5" class="t-mono">' + f(r.s, 2) + ' <tspan class="t-muted">vs ' + f(r.r, 2) + '</tspan></text>';
+  });
+  var grid = "", ticks = [.1, .3, 1, 3, 10];
+  ticks.forEach(function (t) {
+    var gx = x(t);
+    grid += '<line x1="' + gx + '" y1="' + top + '" x2="' + gx + '" y2="' + (y + 4) + '" style="stroke:var(--grid);stroke-width:1' + (t === 1 ? ';stroke:var(--fg);stroke-dasharray:5 4;opacity:.55' : "") + '"/>';
+    grid += '<text x="' + gx + '" y="' + (y + 24) + '" font-size="12" text-anchor="middle" class="t-muted t-mono">' + String(t).replace(".", ",") + '</text>';
+  });
+  grid += '<text x="' + ((L + R) / 2) + '" y="' + (y + 44) + '" font-size="12" text-anchor="middle" class="t-muted">episode AF palsu per jam (skala log)</text>';
+  document.getElementById("alarm").innerHTML = '<svg viewBox="0 0 820 ' + (y + 54) + '" role="img" aria-label="Alarm AF palsu per jam S1 dibanding v3.1 dengan aturan 30 detik di sebelas data" style="min-width:640px">' + grid + body + '</svg>';
+
+  // Sensitivitas episode AF >= 30 s (README v16.5, v16.6, v16.7).
+  var S = [
+    ["AFDB", .927, .947], ["LTAFDB", .941, .922], ["MIT-BIH", .977, .886], ["CPSC 2021", .911, .892],
+    ["SHDB-AF ✱", .942, .865], ["Icentia11k ✱ (300 pasien AF)", .940, .899]
+  ];
+  var t = '<thead><tr><th>Data</th><th class="n">S1</th><th class="n">v3.1 + 30 s</th></tr></thead><tbody>';
+  S.forEach(function (r) {
+    var w = r[1] >= r[2];
+    t += "<tr><td>" + esc(r[0]) + '</td><td class="n">' + (w ? '<span class="win">' + f(r[1], 3) + "</span>" : f(r[1], 3)) +
+      '</td><td class="n">' + (!w ? '<span class="win">' + f(r[2], 3) + "</span>" : f(r[2], 3)) + "</td></tr>";
+  });
+  document.getElementById("tbl-se").innerHTML = t + "</tbody>";
+})();
+</script>

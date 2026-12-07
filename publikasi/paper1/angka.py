@@ -2,6 +2,8 @@
 
 Sumber:
   cache/publikasi/dekomposisi_v1/ringkasan.json   dekomposisi langkah A–J (publikasi/dekomposisi_v1.py; di naskah A–I)
+  cache/publikasi/dekomposisi_v1/auroc.json       AUROC per kelas langkah E–J (dekomposisi_v1.py auroc)
+  cache/publikasi/dekomposisi_v1/cocok.json       langkah H–J pada window berpasangan (dekomposisi_v1.py cocok)
   v3_evaluasi_robust/laporan/_build/tables.json   hasil v3 (referensi, kandidat, grid bias, recall AFL per pasien)
   cache/v11/<model>/<setelan>/ringkasan.json      model tim v11, banding terhadap v3.1
   cache/v3_2/ringkasan.json                       bootstrap bersarang dan sensitivitas tanpa 04936
@@ -52,6 +54,14 @@ def kumpulkan():
     v3 = load("v3_evaluasi_robust/laporan/_build/tables.json")
     v32 = load("cache/v3_2/ringkasan.json")
     L = dek["langkah"]
+    # AUROC per kelas (dekomposisi_v1.py auroc; paritas titik dengan sklearn di-assert di sana), resample sama dengan hitung()
+    auc = load("cache/publikasi/dekomposisi_v1/auroc.json")
+    assert auc["n_boot"] == dek["n_boot"] and set(auc["langkah"]) == set("EFGHIJ")
+    # front-end pada window berpasangan (dekomposisi_v1.py cocok): selisih set penuh harus sama dengan Tabel I
+    cocok = load("cache/publikasi/dekomposisi_v1/cocok.json")
+    assert cocok["n_boot"] == dek["n_boot"]
+    for k, h in (("I-H", "I"), ("J-I", "J")):
+        assert max(abs(a - b) for a, b in zip(cocok["penuh"][k], L[h]["Δ Macro-F1"])) < 1e-12, k
 
     # dekomposisi harus sama dengan laporan v3 (model fold identik)
     old = v3["old"]["rows"]
@@ -94,7 +104,8 @@ def kumpulkan():
     pairs = v3["old"]["pairs"]
     bias_share = pairs["lama+bias det vs lama det"]["Macro-F1"][0] / pairs["sekarang det vs lama det"]["Macro-F1"][0]
     return dict(
-        rec_max=rec_max, bias_share=bias_share,
+        rec_max=rec_max, bias_share=bias_share, auc=auc["langkah"],
+        cocok={"dekat": cocok["tol"]["2"]["HIJ"], "persis": cocok["tol"]["0"]["HIJ"]},
         langkah=L, demo=dek["demo_partisi"], jumlah=dek["jumlah_window"],
         log_v1=dict(mf=log_mf, afl=log_afl), b_per_fold=b_mf,
         ref=dict(mf=ref["Macro-F1"], afl_f1=ref["AFL F1"]), model=model,
@@ -144,6 +155,17 @@ def tulis_tex(A):
             m[f"d{k}"] = sd(d[0])
             m[f"dci{k}"] = ci(d[1], d[2], 3)
             m[f"dp{k}"] = f"{d[3]:.3f}"
+    U = A["auc"]
+    for k in "EFGHIJ":
+        m[f"auc{k}"] = n(U[k]["macro"][0])
+        m[f"aucAfl{k}"] = n(U[k]["AFL"][0])
+        m[f"aucNorm{k}"] = n(U[k]["Normal"][0])
+        if "d_macro" in U[k]:
+            m[f"dauc{k}"] = sd(U[k]["d_macro"][0])
+            m[f"daucci{k}"] = ci(*U[k]["d_macro"][1:], 3)
+            m[f"daucAfl{k}"] = sd(U[k]["d_AFL"][0])
+            m[f"daucAflci{k}"] = ci(*U[k]["d_AFL"][1:], 3)
+    m["daucWindows"] = sd(U["G"]["macro"][0] - U["E"]["macro"][0])
     m["dWindows"] = sd(L["G"]["Macro-F1"][0] - L["E"]["Macro-F1"][0])
     m["dPartition"] = sd(L["D"]["Macro-F1"][0] - L["B"]["Macro-F1"][0])
     m["dPooled"] = sd(L["E"]["Macro-F1"][0] - L["D"]["Macro-F1"][0])
@@ -155,6 +177,16 @@ def tulis_tex(A):
               "Pooled": L["E"]["Macro-F1"][0] - L["D"]["Macro-F1"][0]}
     for k, v in mutlak.items():
         m[f"ad{k}"] = n(abs(v))
+    # window yang ada di ketiga front-end: pasangan ≤ 2 s ("Near") dan waktu mulai sama persis ("Exact")
+    for nama, c in (("Near", A["cocok"]["dekat"]), ("Exact", A["cocok"]["persis"])):
+        m[f"mc{nama}Cover"] = f"{100 * c['cakupan']['det']:.0f}"
+        m[f"mc{nama}Afl"] = f"{c['kelas'][2]:,}"
+        assert c["n_pasien"] == A["n_pasien"], "subset berpasangan tidak memuat semua pasien"
+        m[f"mc{nama}AflPat"] = ("zero", "one", "two", "three", "four", "five", "six", "seven")[c["n_pasien_afl"]]
+        for kunci, langkah in (("Δ I-H", "Det"), ("Δ J-I", "Fe")):
+            assert c[kunci][0] < 0
+            m[f"mc{nama}{langkah}"] = n(abs(c[kunci][0]))
+            m[f"mc{nama}{langkah}CI"] = ci(c[kunci][1], c[kunci][2], 3)
     m["maxRecE"] = n(A["rec_max"]["07910"], 2)
     m["maxRecF"] = n(A["rec_max"]["08215"], 2)
     m["biasShare"] = f"{100 * A['bias_share']:.0f}"
@@ -203,7 +235,8 @@ def tulis_tex(A):
         m[f"ci{nama}"] = ci(*dd["ci"], 3)
         m[f"p{nama}"] = f"{dd['p']:.3f}"
     rows = [
-        ("A", "Reported in the original notebook: one partition, per-fold mean, P0 windows", f"\\mfA{{}} $\\pm$ \\sdA", "--"),
+        ("A", "Reported in the original notebook: one five-fold partition, per-fold mean, P0 windows",
+         f"\\mfA{{}} $\\pm$ \\sdA", "--"),
         ("B", "Re-run, same partition and recipe", f"\\mfB{{}} $\\pm$ \\sdB", sd(L["B"]["Macro-F1"][0] - L["A"]["Macro-F1"][0])),
         ("D", "5$\\times$5 patient-level folds, per-fold mean", f"\\mfD{{}} $\\pm$ \\sdD", "\\dPartition"),
         ("E", "Pooled out-of-fold predictions, P0 windows", "\\mfE{} \\ciE", "\\dPooled"),
@@ -216,7 +249,8 @@ def tulis_tex(A):
     body = []
     for k, cond, mf, d in rows:
         afl = f"\\aflP{k} & \\aflR{k}" if k in "EFGHIJ" else "-- & --"
-        body.append(f"{TAMPIL[k]} & {cond} & {mf} & {d} & {afl} \\\\")
+        auc = (f"\\auc{k}" + (f" & \\dauc{k}" if k != "E" else " & --")) if k in "EFGHIJ" else "-- & --"
+        body.append(f"{TAMPIL[k]} & {cond} & {mf} & {d} & {afl} & {auc} \\\\")
     # baris tabel sebagai makro: \input di dalam tabular memicu "Misplaced \noalign" sebelum \bottomrule
     m["tabelDekomposisi"] = "\n" + "\n".join(body) + "\n"
     lines = ["% Dibuat otomatis oleh angka.py dari cache. Jangan diedit manual."]
