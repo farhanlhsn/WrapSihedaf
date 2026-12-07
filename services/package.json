@@ -1,0 +1,14 @@
+{
+  "name": "sihedaf-services",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "common",
+    "auth-service",
+    "measurement-service",
+    "notification-service"
+  ],
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"*/test/*.test.js\""
+  }
+}

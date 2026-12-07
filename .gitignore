@@ -1,0 +1,18 @@
+# Rahasia
+.env
+!.env.example
+
+# Dependensi & build
+node_modules/
+services/node_modules/
+.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor & OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.log

@@ -1,0 +1,26 @@
+# Satu Dockerfile untuk semua microservice Node (npm workspaces).
+#   docker build -f services/Dockerfile.node --build-arg SERVICE=auth-service services
+FROM node:24-alpine AS deps
+ARG SERVICE
+WORKDIR /srv
+COPY package.json package-lock.json ./
+COPY common/package.json common/
+COPY auth-service/package.json auth-service/
+COPY measurement-service/package.json measurement-service/
+COPY notification-service/package.json notification-service/
+RUN npm ci --omit=dev --no-audit --no-fund -w "${SERVICE}"
+
+FROM node:24-alpine
+ARG SERVICE
+ENV NODE_ENV=production \
+    SERVICE=${SERVICE} \
+    SERVICE_NAME=${SERVICE}
+WORKDIR /srv
+COPY --from=deps /srv/node_modules ./node_modules
+COPY package.json ./
+COPY common ./common
+COPY ${SERVICE} ./${SERVICE}
+USER node
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["sh", "-c", "exec node ${SERVICE}/src/server.js"]

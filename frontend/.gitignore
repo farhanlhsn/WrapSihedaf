@@ -1,0 +1,71 @@
+# Dependencies and package-manager caches
+
+/node_modules
+/.worktrees/
+/.pnp
+.pnp.*
+.npm/
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Tests and reports
+/coverage
+/.nyc_output
+/playwright-report
+/test-results
+
+# Next.js and production output
+/.next/
+/out/
+/build
+
+# Tool caches
+/.cache
+/.swc
+/.turbo
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files and local secrets
+.env*
+!.env.example
+!.env.*.example
+*.local
+
+# Logs and debug output
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Deployment state
+.vercel
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Temporary files
+.tmp/
+tmp/
+temp/
+
+# Local certificates and keys
+*.pem
+*.key
+*.crt

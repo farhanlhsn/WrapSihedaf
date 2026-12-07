@@ -1,0 +1,17 @@
+{
+  "name": "auth-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Akun, login JWT, profil, reset kata sandi",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@sihedaf/common": "1.0.0",
+    "bcryptjs": "^3.0.3",
+    "nodemailer": "^10.6.1"
+  }
+}

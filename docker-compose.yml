@@ -1,0 +1,169 @@
+# SiHEDAF — frontend + microservices + AI
+#   ./scripts/init-env.sh          # sekali: buat .env berisi rahasia acak
+#   docker compose up -d --build
+#   docker compose --profile simulator up -d device-simulator   # wristband virtual (opsional)
+#
+# Frontend  http://localhost:3000
+# Gateway   http://localhost:8000  (API untuk frontend server-side dan wristband)
+# Mailpit   http://localhost:8025  (kotak masuk email reset kata sandi, dev)
+# Port hanya di 127.0.0.1 (BIND_ADDRESS); akses publik lewat reverse proxy (Caddy).
+
+name: sihedaf
+
+x-node-service: &node-service
+  restart: unless-stopped
+  networks: [backend]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?jalankan scripts/init-env.sh dulu}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?jalankan scripts/init-env.sh dulu}
+      MEASUREMENT_DB_PASSWORD: ${MEASUREMENT_DB_PASSWORD:?jalankan scripts/init-env.sh dulu}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?jalankan scripts/init-env.sh dulu}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  ai-service:
+    build: ./services/ai-service
+    image: sihedaf/ai-service:latest
+    restart: unless-stopped
+    environment:
+      MODEL_NAME: ${AI_MODEL_NAME:-sihedaf_v3_1}
+      AI_SIGNAL_TYPE: ${AI_SIGNAL_TYPE:-ppg}
+      AI_MIN_VALID_FRACTION: ${AI_MIN_VALID_FRACTION:-0.2}
+    networks: [backend]
+
+  auth-service:
+    <<: *node-service
+    build:
+      context: ./services
+      dockerfile: Dockerfile.node
+      args: { SERVICE: auth-service }
+    image: sihedaf/auth-service:latest
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgres://auth_svc:${AUTH_DB_PASSWORD}@postgres:5432/auth_db
+      JWT_SECRET: ${JWT_SECRET:?jalankan scripts/init-env.sh dulu}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?jalankan scripts/init-env.sh dulu}
+      ACCESS_TOKEN_TTL: ${ACCESS_TOKEN_TTL:-1h}
+      REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-30d}
+      FRONTEND_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-SiHEDAF <no-reply@sihedaf.local>}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  notification-service:
+    <<: *node-service
+    build:
+      context: ./services
+      dockerfile: Dockerfile.node
+      args: { SERVICE: notification-service }
+    image: sihedaf/notification-service:latest
+    environment:
+      PORT: 4003
+      DATABASE_URL: postgres://notification_svc:${NOTIFICATION_DB_PASSWORD}@postgres:5432/notification_db
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?jalankan scripts/init-env.sh dulu}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  measurement-service:
+    <<: *node-service
+    build:
+      context: ./services
+      dockerfile: Dockerfile.node
+      args: { SERVICE: measurement-service }
+    image: sihedaf/measurement-service:latest
+    environment:
+      PORT: 4002
+      DATABASE_URL: postgres://measurement_svc:${MEASUREMENT_DB_PASSWORD}@postgres:5432/measurement_db
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      AI_SERVICE_URL: http://ai-service:8001
+      NOTIFICATION_SERVICE_URL: http://notification-service:4003
+      DEVICE_SAMPLING_RATE: ${DEVICE_SAMPLING_RATE:-50}
+      MAX_RECORDING_SECONDS: ${MAX_RECORDING_SECONDS:-180}
+      MEASUREMENT_TIMEOUT_SECONDS: ${MEASUREMENT_TIMEOUT_SECONDS:-240}
+      ALLOW_DEVICE_TAKEOVER: ${ALLOW_DEVICE_TAKEOVER:-false}
+      IOT_DEVICE_KEY: ${IOT_DEVICE_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      ai-service: { condition: service_healthy }
+      notification-service: { condition: service_started }
+
+  gateway:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${GATEWAY_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/healthz >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on: [auth-service, measurement-service, notification-service]
+    networks: [edge, backend]
+
+  frontend:
+    build: ./frontend
+    image: sihedaf/frontend:latest
+    restart: unless-stopped
+    environment:
+      SIHEDAF_API_BASE_URL: http://gateway:8000/api
+      SIHEDAF_SITE_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
+      SIHEDAF_COOKIE_SECURE: ${SIHEDAF_COOKIE_SECURE:-}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      gateway: { condition: service_healthy }
+    networks: [edge]
+
+  mailpit:
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"   # selalu lokal: berisi tautan reset kata sandi
+    networks: [backend]
+
+  device-simulator:
+    profiles: [simulator]
+    build: ./tools/device-simulator
+    image: sihedaf/device-simulator:latest
+    restart: unless-stopped
+    environment:
+      GATEWAY_URL: http://gateway:8000
+      DEVICE_NUMBER: ${SIM_DEVICE_NUMBER:-SIMULATOR01}
+      SIM_RHYTHM: ${SIM_RHYTHM:-normal}
+      SIM_DURATION_SEC: ${SIM_DURATION_SEC:-180}
+      IOT_DEVICE_KEY: ${IOT_DEVICE_KEY:-}
+    depends_on:
+      gateway: { condition: service_healthy }
+    networks: [edge]
+
+networks:
+  edge:
+  backend:
+
+volumes:
+  pgdata:
