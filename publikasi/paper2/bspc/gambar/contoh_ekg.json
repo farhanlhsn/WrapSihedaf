@@ -1,0 +1,16 @@
+{
+ "Sinus tachycardia (SCP code STACH)": {
+  "ecg_id": 19505,
+  "hr": 138.91899969900885,
+  "cv": 0.007786043645506956,
+  "p2": "AFL",
+  "d1": -7.155945402881627
+ },
+ "Atrial flutter (SCP code AFLT), fast and regular": {
+  "ecg_id": 6205,
+  "hr": 140.41716663688118,
+  "cv": 0.007746361926446251,
+  "p2": "AFL",
+  "d1": -2.816135821781908
+ }
+}

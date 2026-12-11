@@ -52,3 +52,5 @@ waktu publik. Ini disiapkan untuk tahap revisi. Batasannya sudah ditulis terbuka
 - Selama naskah diproses HISS, versi PMEA (`../jurnal/`) **tidak** dikirim ke jurnal lain.
 - Bahan revisi yang sudah diantisipasi: pemilihan bias nested untuk hasil AFDB, evaluasi episode sebelum cek kualitas, detektor RR
   independen yang sudah terbit, dan mitigasi batas detak.
+- **10 Desember 2026: ditolak tanpa review** (desk reject; editor: data AF PhysioNet tidak cukup, kurang bukti aplikasi
+  klinis). Dialihkan ke BSPC: [../bspc/README.md](../bspc/README.md).

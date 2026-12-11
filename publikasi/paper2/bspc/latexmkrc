@@ -1,0 +1,3 @@
+# Bib dicari di folder paper2 (refs.bib) dan paper2/jurnal (refs_tambahan.bib), juga saat -outdir=_build.
+use Cwd;
+ensure_path('BIBINPUTS', getcwd(), getcwd() . '/..', getcwd() . '/../jurnal');

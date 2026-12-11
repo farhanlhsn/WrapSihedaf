@@ -1,0 +1,721 @@
+% Paper 2, versi BSPC (Biomedical Signal Processing and Control, Elsevier; single anonymized). Turunan dari ../hiss/main.tex
+% (ditolak HISS tanpa review, 10 Des 2026) dengan aturan BSPC: abstrak tidak terstruktur < 250 kata, 1-7 kata kunci, sitasi angka
+% [n], highlights di berkas terpisah (highlights.txt, dibuat kemas.py), CRediT, deklarasi AI Elsevier sebelum daftar pustaka,
+% ucapan terima kasih tepat sebelum daftar pustaka, lampiran Table A.1/A.2. Isi baru: analisis revisi R1-R4 (dikunci) dan R5 (v18).
+% Angka: ../angka.tex + ../jurnal/angka_jurnal.tex + angka_revisi.tex (jangan ketik angka manual).
+\documentclass[12pt,a4paper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[figure]{name=Fig.}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage{xcolor}
+\newcommand{\isi}[1]{\textcolor{red}{[DIISI PENULIS: #1]}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{lineno}
+\input{../angka.tex}
+\input{../jurnal/angka_jurnal.tex}
+\input{angka_revisi.tex}
+
+\title{Sinus tachycardia is a blind spot of AFDB-trained RR-interval atrial fibrillation and flutter classifiers: a
+multi-dataset stress test and the cost of mitigation}
+\author{Muhammad Farhan Al Hasan\\[6pt]
+\small School of Computing, Telkom University,\\ \small Jl.\ Telekomunikasi No.\ 1, Bandung 40257, West Java, Indonesia\\[4pt]
+\small Corresponding author: \href{mailto:farhanlhsn@gmail.com}{farhanlhsn@gmail.com}\\
+\small ORCID: \href{https://orcid.org/0009-0000-3953-039X}{0009-0000-3953-039X}}
+\date{}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\begin{abstract}
+\noindent Wearable electrocardiography (ECG) devices increasingly use RR-interval classifiers to detect atrial fibrillation (AF)
+and atrial flutter (AFL), yet are usually developed on the MIT-BIH Atrial Fibrillation Database (AFDB), which
+contains almost no fast sinus rhythm. Because sinus tachycardia and AFL with 2:1 conduction both produce fast, regular RR
+sequences, we asked whether AFDB-based development hides sinus-tachycardia false alarms and what preventing them costs. We
+trained \nCfgAfdb{} configurations of \nFam{} model families on AFDB and evaluated them through a 50-Hz device front-end on
+synthetic regular rhythms, physician-labelled sinus tachycardia, exercise ECG and fast non-AF windows from \JnDataB{} public
+datasets. All configurations labelled regular rhythms above \thrMin--\thrMax\,bpm as arrhythmia. The reference classifier
+alarmed on \chapPtwo\% of \chapNhi{} labelled sinus-tachycardia ECGs and on \JbPtwoMin--\JbPtwoMax\% of fast non-AF windows in
+every dataset, a failure invisible in AFDB, where only \pctAfdbHi\% of Normal windows are this fast. It also detected all
+\JnAflFast{} fast, regular flutter ECGs from three external databases. Avoiding these alarms cost flutter detection: a
+published entropy-based detector rarely alarmed on sinus tachycardia (\RcStMin--\RcStMax\%) but detected only
+\RcFlutMin--\RcFlutMax\% of fast flutter; RR features separated the two rhythms only partially (cross-dataset AUROC
+\RbAllMin--\RbAllMax); a 120-bpm rate limit removed \RaHolterMin--\RaHolterMax\% of false alarms in ambulatory data; and a
+pretrained ECG waveform gate with a 30-s episode rule detected wearable AF episodes with sensitivity \JicSe{} at \JicFa{} false
+alarms per hour but missed most fast flutter. Wearable RR detectors should be evaluated with tachycardia stress tests and flutter
+outside AFDB.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Atrial fibrillation; Atrial flutter; Sinus tachycardia; RR interval; Wearable electrocardiography;
+External validation; Robustness
+
+\section{Introduction}
+Single-lead wearable electrocardiography (ECG) makes it possible to screen for atrial fibrillation (AF) and atrial flutter (AFL)
+during daily life. Many
+detectors for such devices use only the RR intervals between heartbeats: beat detection runs on low-power hardware, the input is
+small, and RR irregularity is the classical marker of AF. Daily life, however, includes exercise, and exercise produces sinus
+tachycardia, a sinus rhythm above 100\,bpm that is fast and regular. AFL with 2:1 atrioventricular conduction is also fast and
+regular \citep{littmann2023}. Figure~\ref{fig:ekg} shows the consequence: a sinus-tachycardia ECG and a flutter ECG from the same
+public database have RR sequences that are almost indistinguishable, although their waveforms differ. An RR-only detector must
+therefore tell a common benign rhythm from a clinically important arrhythmia using timing alone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/contoh_ekg.pdf}
+\caption{Same rhythm timing, different rhythm. Lead I of two 10-s PTB-XL ECGs and their RR intervals from the 50-Hz device detector. The flutter ECG is the fast, regular AFL record with the median rate in PTB-XL; the sinus-tachycardia ECG is the STACH record within 3\,bpm of it with the closest RR CV (selection by rule). The reference RR classifier P2 labels both AFL; the waveform gate D-1 labels both sinus.}
+\label{fig:ekg}
+\end{figure}
+
+The MIT-BIH Atrial Fibrillation Database (AFDB) remains the standard benchmark for RR-based AF detection
+\citep{moody1983afdb,goldberger2000physionet,pollard2026physionet}. It is still used as an external test set for wearable
+algorithms \citep{nakano2026}, its AF records, paired with normal sinus rhythm from the MIT-BIH Normal Sinus Rhythm Database, are used to develop and
+cross-validate AF detectors \citep{mandala2023}, three-class RR classifiers that include AFL are trained and evaluated on it
+\citep{ivanovic2019},
+and patient-wise evaluation on it is known to be fragile \citep{butkuviene2021,domazetoski2022}. Its 23 usable records are Holter
+recordings of patients with mostly paroxysmal AF, not recordings made during exercise. A classifier developed on AFDB may therefore
+never meet fast sinus rhythm during development, and an evaluation on AFDB cannot tell whether it handles it. Several recent RR-based
+detectors motivated by wearable use were developed and validated on AFDB alone \citep{patel2023,cinotti2025}, one after removing
+every rhythm other than sinus rhythm and AF \citep{cinotti2025}, or trained on AFDB and the MIT-BIH Normal Sinus Rhythm Database and
+tested on the Long-Term AF Database \citep{duan2022}; none reports results on sinus tachycardia or by heart rate.
+
+False AF detection during sinus tachycardia has been reported for an implantable atrial defibrillator during exercise
+\citep{tse1999}, for an inter-beat-interval classifier on wrist photoplethysmography \citep{genzoni2020}, and for deep models
+trained on the PhysioNet/CinC 2017 data, which flagged 19--28\% of 118 sinus-tachycardia samples \citep{sanjana2020}. Commercial ECG
+applications sidestep the problem by design: they report a separate high-heart-rate result above 100\,bpm, give no rhythm
+classification above 140--150\,bpm \citep{apple_ecg,fda_k240909,kardia_j}, and analyse photoplethysmography only while the user is
+still \citep{fda_den180042,fda_k212372}. Physiology predicts that timing alone cannot
+separate sinus tachycardia from flutter with fixed conduction \citep{littmann2023}. The size of the resulting failure in AFDB-trained
+RR models, whether AFDB-based evaluation can reveal it, and what each mitigation costs in flutter detection have not been
+quantified. Without these numbers, new detectors are still reported with aggregate metrics on AF databases alone, as in the studies
+cited above, and a reader cannot tell whether a detector has this failure or what avoiding it would cost.
+
+This paper addresses these questions for RR-interval AF/AFL classifiers developed for a 50-Hz single-lead device, using every
+labelled public source of fast sinus rhythm and fast flutter we could obtain. Public databases cannot replace prospective
+validation on the target device, and we do not propose a clinically validated detector. Our aim is to establish which failure a
+public-data evaluation must test for before such validation, and what it costs to prevent it. The main contributions are:
+\begin{itemize}
+\item a stress-test protocol (synthetic regular rhythms, labelled sinus tachycardia, exercise ECG and fast non-AF windows from
+\JnDataB{} datasets) that exposes a failure aggregate AFDB metrics cannot show;
+\item evidence that the failure reflects a trade-off with fast, regular flutter rather than a defect of one model: it holds in
+three external flutter databases, for a published detector we did not train, and for RR features in general;
+\item a quantitative comparison of five mitigations (sinus-tachycardia examples in training, a rate-and-regularity review rule,
+conformal abstention, a rate limit, and a pretrained waveform gate with an episode-duration rule), including what each costs in
+flutter and AF detection, on datasets not used to choose any threshold.
+\end{itemize}
+A comparison of the same models on AFDB itself, and of how AFDB evaluation choices change their reported performance, is the
+subject of a separate manuscript in preparation.
+
+\section{Materials and methods}
+\subsection{Study design}
+RR classifiers were developed on AFDB only. All other recordings were treated as a
+device would treat them: resampled to 50\,Hz, passed through the device's beat detector and quality gate, and cut into 10-s
+windows with a 5-s step (RR 300--2000\,ms, at most one outlier, at least four intervals). The classifiers were then exposed to
+rhythms that AFDB lacks, and each mitigation was evaluated by what it gained in false alarms and what it lost in AF and flutter
+detection.
+
+\subsection{Data}
+Table~\ref{tab:data} lists all data and the role of each. Single-lead input was lead II for Chapman, lead I for Georgia and
+PTB-XL, and the first channel elsewhere. Labels followed each database's own convention; for CPSC 2021 we used the episode
+boundaries of the official scoring code, and for Georgia (PhysioNet/CinC Challenge 2021) the SNOMED codes of each recording
+\citep{reyna2022georgia}. Three groups of data carry the stress tests. \emph{Labelled sinus tachycardia}: 10-s, 500-Hz ECGs labelled
+sinus tachycardia by physicians in Chapman--Shaoxing and Ningbo \citep{zheng2022ecgarrhythmia} (\chapNall{} with a detected rate
+$\geq$100\,bpm, \chapNhi{} at $\geq$120\,bpm), Georgia (\JgeStN{} ECGs) and PTB-XL \citep{wagner2020ptbxl} (\nStach{} recordings with
+SCP code STACH). Only RR windows were available for Chapman, so the waveform gate described below was not run on it.
+\emph{Exercise ECG}: EPFL maximal cycling tests with physician-reviewed R-peaks \citep{epfl_hi,degiovanni2023}, PhysioNet Wrist
+(walking, running and cycling, with reference R-peaks) \citep{jarchi2016wrist,physionet_wrist} and EPHNOGRAM
+\citep{kazemnejad2021ephnogram,kazemnejad2024}; none reports arrhythmia, so their fast rhythms are presumed sinus tachycardia. Windows
+were built with the device detector (\emph{device} mode; \nSubjEx{} of \nSubjTotal{} subjects contributed \nWinEx{} windows at
+$\geq$120\,bpm) and, for EPFL and Wrist, with the reference R-peaks (\emph{reference} mode). \emph{Fast non-AF windows}: every window
+not labelled AF or AFL in the \JnDataB{} datasets with rhythm or recording labels; in Holter databases these include ectopy and
+supraventricular tachycardia as well as sinus tachycardia. AFPDB has no rhythm annotations and was presumed AF-free by design; SVDB
+has beat annotations only and is reported separately.
+
+\begin{table}[t]
+\centering
+\caption{Data used in this study and the role of each. Training: used to train RR models; threshold: part of the curve used to choose the waveform-gate threshold (D-1); held-out:
+evaluated with an analysis plan fixed before model outputs were computed; stress test: used in the sinus-tachycardia and flutter
+analyses. Units are subjects, records or ECGs, as available.}
+\label{tab:data}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{2.9cm} r
+>{\raggedright\arraybackslash}p{2.6cm} c c c c@{}}
+\toprule
+Dataset & Recording & Units & Labels used & Training & Threshold & Held-out & Stress test \\
+\midrule
+\tabelData
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize Sources, in table order: \citet{moody1983afdb}, \citet{epfl_hi}, \citet{jarchi2016wrist},
+\citet{kazemnejad2021ephnogram}, \citet{zheng2022ecgarrhythmia}, \citet{wagner2020ptbxl}, \citet{tan2019icentia},
+\citet{wang2021cpsc}, \citet{clifford2017}, \citet{moody2001mitdb}, \citet{petrutiu2007ltafdb}, \citet{nsrdb},
+\citet{reyna2022georgia}, \citet{taddei1992edb}, \citet{tsutsui2025shdbaf}, \citet{moody2001afpdb}, \citet{tihonenko2007incart},
+\citet{greenwald1990svdb}, \citet{moody1984nstdb}. $^{b}$Two training variants only. $^{c}$For these datasets the pre-specified primary
+analysis used a 45-s episode rule, which missed its sensitivity target; the 30-s rule reported here was the pre-specified secondary comparison. $^{d}$Patients with AF are also in the subset above (different segments).
+\end{table}
+
+\subsection{RR-interval classifiers}
+All classifiers map a 10-s window (up to 30 RR intervals and their first differences) to Normal, AF or AFL. We trained \nCfgAfdb{}
+configurations on AFDB. Three are recipes of the MicroTransformer, a transformer with 8{,}739 parameters: P0 decides by argmax,
+and P1 and P2 add per-class decision biases to the log-probabilities, fixed for P1 and, for P2, chosen for each test fold on the
+out-of-fold predictions of the other folds. P2 is the reference classifier; in pooled out-of-fold predictions it reached a
+macro-F1 of \JptwoMf{} (95\% CI \JptwoMfCI) on AFDB, with recall \JptwoRn{} for Normal, \JptwoRaf{} for AF and \JptwoRafl{}
+\JptwoRaflCI{} for AFL. Because these biases were selected on predictions of models that had seen the test fold's patients, we
+repeated the selection fully nested as a check (50 additional models trained on three folds). The other configurations are a bidirectional gated recurrent unit (BiGRU) \citep{schuster1997brnn,cho2014gru},
+a temporal convolutional network (TCN) \citep{bai2018tcn} and InceptionTime \citep{ismailfawaz2020inceptiontime} with soft
+(square-root) or full inverse-frequency class weights, MiniRocket \citep{dempster2021minirocket} with logistic regression, and
+XGBoost \citep{chen2016xgboost} and a radial-basis-function support vector machine \citep{cortes1995svm} on 16 heart-rate-variability
+(HRV) features. The families span attention, recurrent, convolutional, random-kernel and feature-based designs, so a failure shared
+by all of them is unlikely to come from one architecture.
+
+AFDB results come from pooled out-of-fold predictions in $5\times5$ patient-level cross-validation, averaged over repeats. On all
+other data, P0--P2 are used as device packages: one model trained on all AFDB records, with P2's bias vector fixed before any
+external data were scored. For the other configurations we average the alarm indicators of the 25 fold models. Heart rate is
+60{,}000 divided by the mean RR interval (ms) of a window; CV is the standard deviation of the RR intervals divided by their mean.
+
+\subsection{Stress tests}
+\textit{Regular-rhythm threshold.} For 60--170\,bpm in 5-bpm steps we generated \nSynth{} synthetic windows per heart rate with
+constant RR intervals, uniform jitter ($\pm$10\,ms) or Gaussian jitter (SD 10 or 20\,ms). The threshold is the first heart rate at
+which fewer than half of the windows are classified Normal; we also report the full curves.
+
+\textit{Alarm rate on sinus tachycardia.} An alarm is a window classified AF or AFL. We report alarm rates on labelled sinus
+tachycardia, on exercise ECG in both detection modes, and on fast non-AF windows by heart-rate band. For exercise, windows matched
+by subject, recording and start time in both modes isolate the effect of beat detection.
+
+\textit{Fast, regular flutter.} In AFDB, the flutter side of the problem rests on the \nEightThreeAfl{} flutter windows of record
+08378, whose ventricular rhythm is compatible with 2:1 conduction (AFDB does not annotate conduction ratios). Outside AFDB we defined
+fast, regular flutter from the AFDB flutter phenotype (median 139\,bpm, RR CV 0.03) as an AFL-labelled ECG with rate $\geq$120\,bpm
+and RR CV $<0.08$, in Chapman--Shaoxing, Georgia and PTB-XL; this identifies fast, regular AFL, not a verified conduction ratio.
+Ningbo, whose AFL labels have AF-like irregularity, MIT-BIH and CPSC 2021 served as secondary sets.
+
+\subsection{Independent RR detector}
+To test whether the trade-off is specific to our models, we ran the coefficient of sample entropy
+(COSEn) \citep{lake2011}, a published AF detector for very short RR series, on the same RR intervals with its published threshold
+(AF when COSEn $>-1.4$), tuning nothing. Windows with undefined COSEn (\RcNan{} in AFDB, at most six per external set) counted as
+non-AF.
+
+\subsection{Mitigations}\label{sec:mitig}
+We evaluated five ways of reducing sinus-tachycardia alarms: sinus-tachycardia examples in training, a rate-and-regularity rule,
+conformal abstention, a rate limit, and a waveform gate combined with an episode rule. Their cost is lost detection, abstention or
+added computation.
+
+\textit{Training data.} Four MicroTransformer variants (soft class weights) were trained with sinus-tachycardia examples: \nSynFold{}
+synthetic regular windows labelled Normal at 100--130 or 100--160\,bpm added to each training fold (\pctSynFold\% of its about
+\nAfdbFold{} windows), or the Chapman--Shaoxing and Ningbo databases \citep{zheng2020scirep,zheng2020chapman,zheng2022ecgarrhythmia}
+(about \nChapFold{} windows per fold) with all labels or without the about \nChapAflFold{} AFL-labelled windows. Chapman patients were
+split into folds like AFDB patients.
+
+\textit{Post-hoc rules.} A rate-and-regularity rule, derived from the synthetic sweep before the exercise data were examined, flags
+windows with rate $\geq$110\,bpm and RR CV $\leq$0.05 for review instead of alarming. Conformal prediction \citep{angelopoulos2023}
+used one minus the bias-adjusted probability of the true class as nonconformity score and a 90\% target coverage, with each AFDB
+fold calibrated on the other folds; a window was uncertain when its set contained Normal and another class or, in a second variant,
+was empty.
+
+\textit{Rate limit.} As in commercial applications, windows at or above 100, 120, 140 or 150\,bpm receive no rhythm decision.
+
+\textit{Waveform gate and episode rule.} We applied the released single-lead ECGFounder model \citep{li2025ecgfounder} (\JgateParams{}
+million parameters, pretrained by its authors on over 10 million ECGs of the Harvard--Emory ECG Database; about \JgateMs\,ms per
+window on a desktop CPU) without retraining to the same 50-Hz windows, upsampled to 500\,Hz. From the AF and AFL logits and the
+largest sinus-rhythm logit we computed $d_1=\log\big[(e^{z_\mathrm{AF}}+e^{z_\mathrm{AFL}})/e^{z_\mathrm{sinus}}\big]$; the gate
+D-1 alarms when $d_1>-1$. The gate is a two-class detector evaluated on its own. As a sampling control, AFDB
+windows were also scored from the native 250-Hz signal. Finally, an episode rule raises an alarm only when consecutive AF/AFL windows
+span at least 30\,s, consistent with the 30-s convention for documenting AF \citep{vangelder2024esc}; windows rejected by the
+quality gate end a run. We call D-1 with this rule the waveform system and P2 with it the RR system.
+
+\subsection{RR separability}
+To ask whether 10-s RR sequences contain the information needed to separate flutter from sinus tachycardia, we took one window per
+ECG at $\geq$120\,bpm labelled AFL or sinus tachycardia in Chapman--Shaoxing (Ningbo AFL excluded), Georgia and PTB-XL, without a
+regularity filter, and fitted L2-regularized logistic regression ($C=1$) to the 16 standardized HRV features or to heart rate
+alone, training on two datasets and testing on the third. For the 130--160\,bpm band, where both rhythms have similar median rates,
+an area under the ROC curve (AUROC) $\geq$0.90 was to indicate separable RR information, $\leq$0.70 practically none, and partial
+information otherwise.
+
+\subsection{Evaluation and statistics}
+Episode sensitivity is the fraction of reference AF/AFL episodes $\geq$30\,s that overlap an alarm episode, with reference episodes
+formed from quality-accepted windows and, separately, taken directly from the rhythm annotations. A false alarm is an alarm episode
+that overlaps no reference episode, counted per hour of analysed recording. As practical reference values for the waveform system we fixed, before the
+held-out evaluation, an episode sensitivity of at least 0.90 and at most 1.0 false alarm per hour.
+
+Confidence intervals (CIs) are 95\% percentile intervals from 2{,}000 bootstrap resamples of subjects (or records or ECGs when no
+subject identifier exists), stratified by dataset when pooled; paired differences use the same resamples for both systems, and
+$P(\Delta{>}0)$ is the fraction of resamples with a positive difference. Package alarm rates on Chapman use Wilson intervals, and
+where every ECG alarmed we give the exact one-sided 97.5\% Clopper--Pearson lower bound. Zero-width intervals, which arise when all
+resampled units give the same value, are flagged.
+
+The threshold of D-1 was chosen after inspecting a curve on AFDB, PTB-XL, an Icentia11k subset \citep{tan2019icentia} and the
+exercise data, which therefore are not independent evidence for D-1. Its evaluation on the remaining datasets (``held-out'' in
+Table~\ref{tab:data}), the external flutter analysis, the rate limit, the COSEn comparison, the separability analysis and the
+annotated-episode analysis each followed a plan that was fixed, with a hash recorded, before the corresponding outputs were
+computed; some related results had been seen before the flutter plan was fixed, so we treat that analysis as secondary. In
+Icentia11k, the 300 patients without AF were new, whereas the 300 with AF had contributed other segments to threshold selection, so
+there only the false-alarm estimate is fully independent.
+
+\section{Results}
+\subsection{AFDB cannot reveal the failure}
+Only \nAfdbHi{} of \nNormalAfdb{} AFDB Normal windows (\pctAfdbHi\%, \nAfdbHiPat{} patients) had a rate $\geq$120\,bpm
+(Fig.~\ref{fig:space}a), and they were irregular (median RR CV \cvAfdbHi, against \cvAflHi{} for AFL windows at the same rate). In
+AFDB, the fast, regular region ($\geq$120\,bpm, RR CV $<$0.08; Fig.~\ref{fig:space}b) held \RrAfl{} flutter and \RrAf{} AF windows
+but only \RrNormal{} Normal windows, whereas physician-labelled sinus tachycardia from another database spread across it. AFDB-only models alarmed on
+\afdbHiMin--\afdbHiMax\% of the fast Normal windows (P2: \afdbHiPtwo\%; the bias-free P0: \JpzeroAfdbHi\%), but at 0.1\% of Normal windows these errors
+barely change aggregate metrics. These results do not depend on how P2's biases were chosen: with fully nested selection, P2 still
+alarmed on \RvHiNest\% of these windows and on all flutter windows of record 08378, and its macro-F1 changed by \RvMfD{} (95\% CI
+\RvMfDCI).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/ruang_rr.pdf}
+\caption{AFDB lacks fast sinus rhythm. (a) Heart-rate distribution of AFDB Normal and AFL windows and of physician-labelled
+sinus-tachycardia ECGs from Chapman--Shaoxing/Ningbo (rate $\geq$100\,bpm), all from the 50-Hz device detector. (b) Heart rate
+against RR coefficient of variation (log scale) for up to 1{,}500 randomly drawn windows per group; dotted lines mark 120\,bpm and
+CV 0.08. In AFDB, fast, regular windows are mostly flutter; fast, regular sinus rhythm comes almost entirely from outside AFDB.}
+\label{fig:space}
+\end{figure}
+
+\subsection{AFDB-trained classifiers treat fast, regular rhythm as arrhythmia}
+On synthetic regular rhythms, all \nCfgAfdb{} AFDB-only configurations stopped calling windows Normal between \thrMin{} and
+\thrMax\,bpm (Fig.~\ref{fig:synth}). P2 did so at \thrPtwo\,bpm for every jitter type and called \aflRegPtwo\% of perfectly regular
+windows $\geq$130\,bpm AFL. Adding synthetic sinus tachycardia up to 130\,bpm to training moved the threshold to \thrVsevenA\,bpm, just
+beyond the added range, and adding Chapman data moved it to \thrVeightA\,bpm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{../gambar/sintetis.pdf}
+\caption{Regular-rhythm threshold. Fraction of synthetic regular-rhythm windows (Gaussian RR jitter, SD 10\,ms) classified Normal. Thin lines: the other
+AFDB-only configurations. Orange and green: MicroTransformer variants trained with synthetic sinus tachycardia (100--130\,bpm) and
+with Chapman data (all labels). The dashed line marks the 50\% threshold.}
+\label{fig:synth}
+\end{figure}
+
+The same behaviour appeared on real recordings (Table~\ref{tab:main}). The three packages alarmed on \chapPkgMin--\chapPkgMax\% of
+physician-labelled sinus-tachycardia ECGs at $\geq$120\,bpm (P2 \chapPtwo\%, 95\% CI \chapPtwoCI), and P2 called \JchapStAfl\% of them
+AFL. The alarm rate rose steeply between 100 and 120\,bpm (Fig.~\ref{fig:bands}): \chapBandOne\% at 100--110\,bpm and \chapBandTwo\% at
+110--120\,bpm. At any rate, P2 alarmed on \JgeStPtwo\% of Georgia sinus-tachycardia ECGs and on \ptwoStach\% of PTB-XL STACH
+recordings. During exercise, P2 alarmed on \exPtwo\% (95\% CI \exPtwoCI) of windows at $\geq$120\,bpm, and the AFDB-only
+configurations on \exAfdbMin--\exAfdbMax\%. Beat detection did not cause these alarms: on \nPairWin{} matched EPFL and Wrist windows,
+P2 alarmed on \nPairAlarmDev/\nPairWin{} with detector R-peaks and \nPairAlarmRef/\nPairWin{} with reference R-peaks. It did affect
+slower windows, however: below 100\,bpm P2 alarmed on \ltWristDev\% of Wrist windows in device mode and \ltWristMan\% in reference
+mode, where the 50-Hz detector made RR sequences less regular (median RR CV \cvDev{} vs \cvMan{} on EPFL).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{../gambar/pita.pdf}
+\caption{Alarms rise steeply between 100 and 120\,bpm. Alarm rate of the reference classifier (P2) by heart rate on exercise ECG (device mode with the 50\,Hz detector, and
+reference R-peaks; 95\% subject-bootstrap CIs) and on physician-labelled clinical sinus tachycardia (Chapman). Shading marks heart
+rates rarely observed in AFDB Normal windows.}
+\label{fig:bands}
+\end{figure}
+
+\begin{sidewaystable}
+\centering
+\caption{Sinus-tachycardia (ST) stress test. Alarm = window classified AF or AFL. Synthetic threshold: range over four jitter types.
+Exercise rates use each mode's eligible windows, with 95\% subject-bootstrap CIs for device mode. Reference R-peaks are available
+for EPFL and Wrist. The last two columns describe the \nEightThreeAfl{} flutter windows of AFDB record 08378 (fast, regular flutter) in
+pooled out-of-fold predictions: AFL recall (classified AFL) and alarm rate (classified AF or AFL). A dash marks a configuration not
+evaluated on that test set.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+& Synthetic & \multicolumn{4}{c}{Alarm rate at $\geq$120\,bpm (\%)} & \multicolumn{2}{c}{Flutter in 08378} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Configuration & threshold (bpm) & AFDB Normal & Clinical ST & Exercise, device & Exercise, reference & AFL recall & Alarm (\%) \\
+\midrule
+\tabelUtama
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$Non-monotonic: most regular windows at 85--90\,bpm were labelled AFL, Normal at 95--110\,bpm.
+$^{b}$Chapman was part of training; cross-validated, not external.
+\end{sidewaystable}
+
+Across all \JnDataB{} labelled datasets, P2 alarmed on \JbPtwoMin--\JbPtwoMax\% of non-AF windows at $\geq$120\,bpm, and on at least
+93\% in \JbPtwoNinety{} of them (Fig.~\ref{fig:cross}; \JnWinB{} windows): in clinical, handheld, wearable patch and Holter ECG alike.
+The lowest rate, \JbIcentiaPtwo\% in Icentia11k, had the widest CI. Below 100\,bpm, P2 alarmed on \JbLowMin--\JbLowMax\% of non-AF
+windows (Table~\ref{tab:bandsall}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{../jurnal/gambar/pita_lintas.pdf}
+\caption{Alarms on fast rhythm without AF across \JnDataB{} labelled datasets. Windows at $\geq$120\,bpm without an AF or AFL label (presumed AF-free for AFPDB; rhythm unknown for SVDB) classified
+AF or AFL by P2 and by the waveform gate D-1, with 95\% bootstrap CIs over
+subjects or records. Dotted lines separate short ECG (10--60\,s), the wearable patch, Holter databases, and SVDB, whose rhythm is not annotated
+(excluded from cross-dataset counts). D-1 was not run on
+Chapman (raw signals not available). PTB-XL and an Icentia11k subset were part of the curve used to choose D-1's threshold; the
+Icentia11k segments shown here were not, although its patients with AF were. Zero-width intervals (for example MIT-BIH, 4
+records) arise when all resampled units give the same value and do not indicate precision.}
+\label{fig:cross}
+\end{figure}
+
+\subsection{Detecting fast flutter and avoiding sinus tachycardia are in conflict}
+P2's tendency had a benefit. It alarmed on all \JnAflFast{} fast, regular flutter ECGs in the three external databases (exact lower
+bound \JaflFastLo\%) and classified \JaflFastPtwoAfl\% of them as AFL (Table~\ref{tab:flutter}). Detectors that avoided
+sinus-tachycardia alarms lost this flutter (Fig.~\ref{fig:detectors}). The waveform gate D-1 (Section~\ref{sec:mitig}), whose effect on false alarms is reported in Section~\ref{sec:gate}, alarmed on
+\JaflFastDone\% of the
+\JnAflFastPair{} fast flutter ECGs of Georgia and PTB-XL (P2 $-$ D-1: \JaflFastDelta{} points, 95\% CI \JaflFastDeltaCI) and on none
+of the flutter windows of record 08378. COSEn, the published entropy detector, alarmed on only \RcStMin--\RcStMax\% of labelled sinus
+tachycardia and exercise windows at $\geq$120\,bpm, against \RcStPtwoMin--\RcStPtwoMax\% for P2, and its AF sensitivity on AFDB
+matched P2's (\RcAfdbAf\% vs \RcAfdbAfPtwo\%); but it alarmed on \RcFlutMin--\RcFlutMax\% of fast, regular flutter ECGs, on
+\RcAfdbAfl\% of AFDB flutter windows and on none in record 08378. Over all AFL ECGs, most of them slower, P2 alarmed less often and
+D-1 more often: in Georgia (median \JaflGeAllHr\,bpm) P2 alarmed on \JaflGeAll\% and D-1 on \JaflGeAllDone\%.
+
+\begin{table}[t]
+\centering
+\caption{Fast, regular flutter outside AFDB (pre-specified analysis). Primary definition: AFL label, rate $\geq$120\,bpm and RR CV
+$<0.08$; lower rows give all AFL ECGs for context. One window per ECG; 95\% bootstrap CIs over patients (PTB-XL) or ECGs. Alarm =
+classified AF or AFL (P2) or AF/AFL (gate). D-0: the gate at its default threshold ($d_1>0$). A dash: not available.}
+\label{tab:flutter}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l r r r c c c c@{}}
+\toprule
+Data & ECGs & Rate (bpm) & RR CV & P2 alarm (\%) & P2 class AFL (\%) & D-0 alarm (\%) & D-1 alarm (\%) \\
+\midrule
+\tabelFlutterLuar
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize Rate and CV are medians. $^{a}$Secondary: Ningbo AFL labels are unreliable \citep{zheng2022ecgarrhythmia};
+the fast, regular subset is shown for completeness. $^{c}$All ECGs alarmed; the lower bound is the exact one-sided 97.5\%
+Clopper--Pearson bound with the number of patients or ECGs as sample size.
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/tiga_detektor.pdf}
+\caption{Three detectors, one trade-off. Windows classified AF or AFL by the published entropy detector COSEn, the reference RR classifier P2 and the waveform gate D-1 on the same windows, with 95\% bootstrap CIs over units. Upper groups should not alarm; lower groups should. D-1 was not run on Chapman. Values in Table~\ref{tab:cosen}.}
+\label{fig:detectors}
+\end{figure}
+
+Ten-second RR features carried only part of the information needed to resolve this conflict (Fig.~\ref{fig:sep}). In the
+130--160\,bpm band, logistic regression trained on two datasets separated \RbNAfl{} flutter from \RbNSt{} sinus-tachycardia ECGs of
+the third with an AUROC of \RbAllMin--\RbAllMax, the pre-specified range of partial information. In Chapman--Shaoxing and Georgia
+this exceeded heart rate alone (\RbSxAll{} vs \RbSxHr; \RbGeAll{} vs \RbGeHr); in PTB-XL, with \RbPtNst{} sinus-tachycardia ECGs in
+this band, heart rate alone was as good. The most informative single feature was COSEn (AUROC \RbCosen, 95\% CI \RbCosenCI), and
+because these AFL labels include variable conduction, part of the separation comes from flutter that is not regular.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{gambar/keterpisahan.pdf}
+\caption{RR features carry partial information. Cross-dataset AUROC for separating AFL from sinus tachycardia at 130--160\,bpm with 16 HRV features or heart rate alone (logistic regression trained on the other two datasets; 95\% bootstrap CIs). Shaded bands mark the pre-specified interpretation.}
+\label{fig:sep}
+\end{figure}
+
+\subsection{RR-based mitigations move the operating point}
+Training with sinus-tachycardia examples gave the lowest exercise alarm rates among RR models (Fig.~\ref{fig:tradeoff}): \exVsevenA\%
+with synthetic examples up to 130\,bpm (\dVsevenA{} points versus P2, 95\% CI \dciVsevenA) and \exVeightC\% with Chapman data without
+AFL labels (\dVeightC{} points, \dciVeightC). Each variant detected less of the flutter of record 08378: P2 alarmed on \alPtwo\% of its
+windows and the four variants on \alVsevenA, \alVsevenB, \alVeightA{} and \alVeightC\%. AFDB macro-F1 did not register this cost (the
+synthetic 100--130\,bpm variant differed from P2 by \mfdVsevenA, $P(\Delta{>}0)$=\mfpVsevenA). Extending synthetic examples to
+160\,bpm made the model label regular rhythms at 85--90\,bpm as AFL.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{../gambar/tradeoff.pdf}
+\caption{RR-based mitigations trade exercise alarms for flutter detection. Exercise ECG alarm rate at $\geq$120\,bpm against the alarm rate (classified AF or AFL) on the fast, regular flutter
+windows of AFDB record 08378. The labels s and f denote soft and full class weights; IT: InceptionTime.}
+\label{fig:tradeoff}
+\end{figure}
+
+The post-hoc rules showed the same pattern. The rate-and-regularity rule diverted \ruleMin--\ruleMax\% of exercise alarms to review,
+but also \ruleAfl\% of correctly detected AFDB flutter windows (and \ruleAf\% of AF windows). Conformal sets covered the true class
+for \confCov\% of held-out AFDB windows but for only \confCovAfl\% of AFL windows; all calibration quantiles were below 0.5, so sets
+were singletons (\confSingle\%) or empty (\confEmpty\%), and treating empty sets as uncertain still left \abstAlarm\% of fast exercise
+windows alarmed.
+
+A rate limit removed few false alarms where most occur (Fig.~\ref{fig:ratelimit}). At 120\,bpm it removed \RaHolterMin--\RaHolterMax\%
+of P2's non-AF alarms in AFDB, LTAFDB, MIT-BIH, CPSC 2021, NSRDB, SHDB-AF and Icentia11k, because most of them occurred below
+120\,bpm, against \RaKlinisMin--\RaKlinisMax\% in the 10-s clinical ECGs of Georgia and Chapman. In return, \RaCostMin--\RaCostMax\% of
+the AF/AFL windows that P2 detected lost their decision, and so did every fast, regular flutter ECG; even at 140 and 150\,bpm,
+\RaFlutOneForty\% \RaFlutOneFortyCI{} and \RaFlutOneFifty\% \RaFlutOneFiftyCI{} of them did.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/batas_detak.pdf}
+\caption{A rate limit removes few false alarms in ambulatory data and withholds fast flutter. (a) Fraction of P2's non-AF alarms removed by withholding decisions at or above each rate, per dataset. (b) Fraction of fast, regular flutter ECGs, of all AFL-labelled ECGs (shaded: 95\% CI) and of P2-detected AF/AFL windows per dataset that lose their decision. Values in Table~\ref{tab:ratelimit}.}
+\label{fig:ratelimit}
+\end{figure}
+
+\subsection{A waveform gate removes most false alarms but not the trade-off}\label{sec:gate}
+Because the gate replaces the RR decision for every rhythm, its cost has to be measured beyond tachycardia: in AF detection and in
+false alarms during other rhythms. At window level, D-1 alarmed on \JexDoneHi\% of exercise windows at $\geq$120\,bpm, \JdoneStach\% of PTB-XL STACH recordings and
+\JgeStDone\% of Georgia sinus-tachycardia ECGs (P2: \exPtwo, \ptwoStach{} and \JgeStPtwo\%). It was less effective in ambulatory
+recordings: on fast non-AF windows it alarmed on \JbKlinisMin--\JbKlinisMax\% in short clinical and handheld ECG and the wearable
+patch, but on \JbHolterMin--\JbHolterMax\% in LTAFDB, CPSC 2021, NSRDB and SHDB-AF (Fig.~\ref{fig:cross}), including \JbNsrdbDone\%
+\JbNsrdbDoneCI{} in the healthy subjects of NSRDB. Its AF/AFL sensitivity was similar to or higher than P2's in Holter data (CPSC 2021
+\JseDoneCpsc{} vs \JsePtwoCpsc; LTAFDB \JseDoneLt{} vs \JsePtwoLt) but lower in short non-Holter ECG (CinC 2017 \JseDoneCinc{} vs
+\JsePtwoCinc; Georgia \JseDoneGe{} vs \JsePtwoGe). On AFDB it alarmed on \JdoneAflAfdb\% of flutter windows (P2: \ptwoAflAll\%), and
+scoring AFDB from its native 250-Hz signal did not restore flutter detection (\JdoneAflNative\%; \JdoneEightThreeNative/\nEightThreeAfl{}
+in record 08378).
+
+With the 30-s episode rule (Table~\ref{tab:episode}), the waveform system raised fewer false alarms per hour than the RR system in every dataset. In the held-out
+wearable data (\JicPat{} Icentia11k patients), the waveform system detected \JicSe{} (95\% CI \JicSeCI) of AF episodes $\geq$30\,s with \JicFa{} false
+alarms per hour (\JicFaCI), against \JicSeR{} and \JicFaR{} for the RR system. On exercise ECG, it raised \JexFaSone{} presumed false alarms per
+hour against \JexFaR{} for the RR system (threshold-selection data). It did not reach these reference values everywhere: it raised \RvNsrdbFa{} false alarms per hour in
+NSRDB (reference $\leq$1.0); per hour of non-AF time it exceeded one in LTAFDB, CPSC 2021 and SHDB-AF (\JfaNonafMin--\JfaNonafMax{} in
+the four AF Holter databases); it raised \JsbrSone{} per hour during annotated sinus
+bradycardia in LTAFDB (95\% CI \JsbrSoneCI; RR system: \JsbrR); and it raised \JnstMin--\JnstMax{} per hour in the noise stress test database at
+signal-to-noise ratios $\leq$6\,dB \citep{moody1984nstdb} (RR system: \JnstRMin--\JnstRMax).
+
+\begin{table}[t]
+\centering
+\caption{Episode-level comparison of the waveform system (D-1 + 30-s rule) and the RR system (P2 + 30-s rule). Se: fraction of reference AF/AFL episodes
+$\geq$30\,s detected among windows that passed the quality gate (shown as detected/total when there were fewer than ten); false alarms per hour of all analysed recording (AF time included) and per hour of non-AF recording. Role as in Table~\ref{tab:data}: training and threshold data are not independent evidence for D-1 (AFDB values for P2 are out-of-fold); held-out data were evaluated with a pre-specified plan.
+Icentia11k: sensitivity from 300 patients with AF (other segments of whom were in the threshold-selection subset), false alarms
+from 300 patients without AF never used before.}
+\label{tab:episode}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l l r r c c c c c c@{}}
+\toprule
+& & & AF episodes & \multicolumn{2}{c}{Se, episodes $\geq$30\,s} & \multicolumn{2}{c}{False alarms/h, all} & \multicolumn{2}{c}{False alarms/h, non-AF} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Dataset & Role & Hours & $\geq$30\,s & Waveform & RR & Waveform & RR & Waveform & RR \\
+\midrule
+\tabelEpisodeBspc
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$The pre-specified primary analysis for these datasets used a 45-s episode rule, which missed its sensitivity
+target; the 30-s rule shown here was the pre-specified secondary comparison. $^{b}$600 patients: sensitivity from 300 with AF (\JicJamAf\,h), false alarms from 300 without AF (\JicJamNon\,h, the
+false-alarm denominator); hours column is the total. $^{c}$No rhythm annotations; alarms are presumed false alarms.
+\end{table}
+
+Against episodes taken directly from the rhythm annotations (Fig.~\ref{fig:episode}; Table~\ref{tab:annot}), sensitivities were lower,
+the waveform system detecting \RdSeMin--\RdSeMax{} of them, and the ordering of the two systems was no longer uniform: the
+waveform system was slightly below the RR system in AFDB
+(\RdDAfdb{} points, 95\% CI \RdDAfdbCI) and SHDB-AF (\RdDShdb{} points, \RdDShdbCI) and above it in Icentia11k. Missed episodes were
+mostly short: the waveform system detected \RdShortMin--\RdShortMax{} of annotated episodes lasting 30--60\,s and \RdLongMin--\RdLongMax{} of those
+lasting at least 120\,s. False-alarm time per hour of non-AF recording was lower for the waveform system than for the RR system in every database
+($P(\Delta{>}0)\leq\RdFaPMax$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{gambar/episode.pdf}
+\caption{Episode-level performance against annotated AF/AFL episodes $\geq$30\,s, regardless of the quality gate. (a) Episode sensitivity and (b) false-alarm minutes per hour of non-AF recording for the waveform system (D-1 + 30-s rule) and the RR system (P2 + 30-s rule), with 95\% bootstrap CIs over records or patients. Values in Table~\ref{tab:annot}.}
+\label{fig:episode}
+\end{figure}
+
+\section{Discussion}
+\subsection{Principal findings}
+AFDB-trained RR classifiers treated fast, regular rhythm as arrhythmia, and AFDB could not show it. Every configuration stopped
+calling regular rhythms Normal between \thrMin{} and \thrMax\,bpm, and the reference classifier alarmed on almost all labelled sinus
+tachycardia and on almost all fast non-AF windows in \JnDataB{} datasets of every recording type. The mechanism is visible in the
+composition of AFDB (Fig.~\ref{fig:space}): its few fast Normal windows are irregular, whereas its fast flutter is regular, so a model fitted to these data
+can learn that fast and regular means flutter. P2 indeed called most sinus tachycardia AFL rather than AF. Because such windows are
+0.1\% of AFDB Normal windows, aggregate scores barely change, even under patient-wise evaluation with bootstrap CIs. The finding
+extends concerns about AFDB-based evaluation \citep{butkuviene2021,domazetoski2022} and earlier reports of sinus-tachycardia false
+positives \citep{tse1999,genzoni2020}; it covers the configurations tested here and does not show that every RR-only classifier must
+fail in this way.
+
+The failure is the other face of flutter detection. P2 detected all fast, regular flutter in three external databases, so its
+flutter detection on AFDB was not an artefact of record 08378; but it also alarmed on \JbPtwoMin--\JbPtwoMax\% of fast non-AF
+windows. Training data, post-hoc rules and a rate limit moved the operating point along one line, and COSEn, which we did not
+design, sat at its far end: it avoided sinus-tachycardia alarms because it did not detect regular flutter. Within a single 10-s
+window, a flutter RR sequence with fixed conduction is as regular as sinus tachycardia, which is why RR features separated the
+labelled rhythms only partly and mostly through flutter with variable conduction (Fig.~\ref{fig:ekg}). Longer context, in which a
+flutter rate stays fixed while a sinus rate follows effort, might separate them. The waveform carries such information for sinus
+tachycardia, as the gate showed, although the gate we used did not exploit it for flutter.
+
+\subsection{Implications for wearable detectors}
+The episode rule and the waveform gate address different problems. The rule removes short runs of false alarms but not alarms
+during exercise, which last as long as the effort (\ptwoExFaRule{} presumed false alarms per hour remained with P2). The gate removed
+most of those without training on our data, consistent with the ECG waveform carrying information that RR sequences lack, but the
+comparison is not controlled: the gate was pretrained on far more data, still alarmed on a fifth of fast windows in healthy Holter
+recordings, lost most fast flutter even at AFDB's native sampling rate, and needs far more computation than an RR model
+(\JgateParams{} million parameters against 8{,}739). A rate limit, as used in commercial applications, solves a different problem: it
+removes alarms during vigorous exercise and in clinical tachycardia ECGs, but in Holter and wearable recordings most false alarms
+occurred below 120\,bpm, and the limit withholds all fast, regular flutter. A device that must detect flutter therefore needs either
+information beyond one RR window or an explicit route for fast regular rhythm, such as a review flag, evaluated against both
+outcomes. Conformal abstention, as tested here, did not provide that route: coverage close to the target overall hid
+\confCovAfl\% coverage for AFL, consistent with coverage losses reported under distribution shift
+\citep{tibshirani2019,barber2023,abbasi2026}.
+
+\subsection{Recommendations for evaluation}
+Evaluations of RR-based AF/AFL classifiers intended for wearables should report (i) the synthetic regular-rhythm threshold with the
+full curve, (ii) alarm rates on labelled sinus tachycardia by heart-rate band, (iii) results with the deployed beat detector during
+motion, and (iv) flutter detection on external data split by rate and regularity. All four are possible with public databases. They
+are a precondition for clinical evaluation, not a substitute: the operating point of a wearable detector still has to be validated
+prospectively on the target device, in recordings that include exercise, sleep and noise.
+
+\subsection{Limitations}
+No recording from the target device was available, so every estimate comes from public data passed through the device front-end,
+and the operating point of any detector still has to be set on device recordings. The public stress-test data also differ from daily
+use. The labelled sinus-tachycardia sets are resting 10-s clinical ECGs, the exercise recordings carry no rhythm labels, and fast
+non-AF windows in Holter databases include ectopy and supraventricular tachycardia as well as sinus tachycardia. Resting ECGs may
+understate alarms during motion, and unlabelled exercise recordings may contain arrhythmia that inflates them, but P2 alarmed at
+similar rates in both (\chapPtwo\% and \exPtwo\%), so neither bias explains the main finding.
+
+The trade-off was shown for a limited set of detectors. All learned RR models were developed by us on AFDB, and COSEn was the only
+independent detector; other published detectors, or models trained on larger and more varied data, may place the operating point
+elsewhere. The separability analysis used logistic regression on HRV features of a single 10-s window, so it does not bound what
+richer RR representations or longer context could achieve. Such windows are also far shorter than the 5-min recordings
+usually recommended for HRV analysis, so these features need not behave like their standard counterparts. On the flutter side, AFDB estimates come from one record, and the \JnAflFast{} external ECGs have
+recording-level labels without verified conduction ratios, so they describe fast, regular AFL rather than confirmed 2:1 flutter. The
+synthetic rhythms omit respiratory and autonomic variation.
+
+The waveform-gate results are less independent than the RR results. D-1's threshold was chosen on data that include the exercise
+ECG and other segments of the Icentia11k patients with AF, so its held-out results are the ones to rely on. Georgia comes from a
+hospital that contributed to the gate's pretraining database, so independence from pretraining could not be verified there. The
+analysis plans were hashed in our own logs rather than registered publicly.
+
+With 23 records, AFDB results are descriptive. Episodes shorter than about one minute were most often missed by both systems, so
+episode sensitivity would be lower in a population dominated by short episodes. Results were not analysed by sex or gender, which
+not every database reports.
+
+\section{Conclusion}
+AFDB-trained RR classifiers alarmed on fast, regular rhythm whether it was sinus tachycardia or flutter, in every dataset we tested,
+and AFDB contains too few fast Normal windows for aggregate metrics to show it. Training examples, post-hoc rules, a rate limit and a
+published irregularity detector avoided sinus-tachycardia alarms only by giving up fast, regular flutter, and RR features from one
+10-s window separated the two rhythms only partly. A pretrained waveform gate with a 30-s episode rule removed most false alarms on
+held-out data but also missed most fast flutter. Detectors intended for wearable use should be evaluated with tachycardia stress
+tests, flutter outside AFDB and labelled recordings from the target device.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Muhammad Farhan Al Hasan:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
+Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the
+work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Ethics statement}
+This study is a secondary analysis of publicly available, de-identified ECG databases (table~\ref{tab:data}); no new data were
+collected and no participants were contacted. The original studies obtained ethical approval and consent as described in their
+publications. Separate ethical approval was not required for this analysis of publicly available, de-identified data.
+
+\section*{Data availability}
+All datasets are publicly available from PhysioNet, Zenodo and the original publishers under their licences (table~\ref{tab:data});
+Icentia11k (CC BY-NC-SA) was used for evaluation only. The code for model training and inference (with all model configurations and
+hyperparameters), the 50\,Hz beat detector and quality gate, the patient fold assignments, the analysis scripts that generate every
+table and figure from cached predictions, and the hashed analysis plans are available from the corresponding author on reasonable
+request.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic), through the Claude Code tool, to write and run the analysis
+code, to search for and check references, and to draft, translate and edit the manuscript text, including checking the consistency
+of the reported results, and ChatGPT (OpenAI) to obtain a critical review of a draft. The research questions, methodological
+choices, interpretation of results and conclusions were determined by the author. Every number in the manuscript is generated from
+cached results by scripts that check it against earlier outputs, and each reference was verified against its source. After using
+these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published
+article.
+
+\section*{Acknowledgements}
+The author thanks the School of Computing, Telkom University, for academic support.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs,refs_tambahan,refs_bspc}
+
+\clearpage
+\appendix
+\section*{Appendix A. Supplementary tables}
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+\begin{table}[h]
+\centering
+\caption{Non-AF windows classified AF or AFL (\%) by heart-rate band, P2/D-1. Bootstrap CIs are given in Supplementary Table S1.}
+\label{tab:bandsall}
+\footnotesize
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Dataset & $<$100\,bpm & 100--110 & 110--120 & 120--140 & $\geq$140 \\
+\midrule
+\tabelPitaLintas
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize $^{a}$No rhythm annotations; presumed AF-free by database design. $^{b}$Beat annotations only; rhythm not verified,
+excluded from cross-dataset counts.
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Values behind Fig.~\ref{fig:detectors}: windows classified AF or AFL (\%) by an independent RR detector (COSEn, published threshold), by P2 and by the waveform gate
+D-1, on the same windows, with 95\% bootstrap CIs over units. Windows / units are shown when they differ. A dash: not run (D-1 on
+Chapman) or not applicable; intervals are omitted for a single unit or when all resamples gave the same value.}
+\label{tab:cosen}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r c c c@{}}
+\toprule
+Group and dataset & Windows & COSEn & P2 & D-1 \\
+\midrule
+\tabelCosen
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Values behind Fig.~\ref{fig:episode}a: episode sensitivity against AF/AFL episodes $\geq$30\,s taken directly from the rhythm annotations, regardless
+of the quality gate. Episodes: quality-gated reference episodes (as in table~\ref{tab:episode}) / annotated episodes. AF time
+covered: annotated AF/AFL time inside analysed windows. $\Delta$: waveform $-$ RR system in percentage points with paired 95\% bootstrap CI over
+records or patients. Last column: sensitivity for annotated episodes $\geq$120\,s (post-hoc).}
+\label{tab:annot}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l r r c c c c c c@{}}
+\toprule
+& & AF time & Se, waveform & \multicolumn{2}{c}{Se, annotated} & & & Se $\geq$120\,s \\
+\cmidrule(lr){5-6}
+Dataset & Episodes & covered (\%) & (quality-gated) & Waveform & RR & $\Delta$ (points) & $P(\Delta{>}0)$ & Waveform / RR \\
+\midrule
+\tabelAnotasi
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$300 patients with AF; other segments of these patients were in the threshold-selection subset.
+INCART, with too few annotated episodes, is omitted.
+\end{table}
+
+\begin{sidewaystable}
+\centering
+\caption{Values behind Fig.~\ref{fig:ratelimit}: rate limit for P2. Windows at or above the limit receive no rhythm decision. Non-AF alarm rate: fraction of
+non-AF windows classified AF or AFL without a limit. Removed: fraction of these alarms at or above the limit. Lost AF: fraction of
+the AF/AFL windows detected by P2 that lose their decision. Percentages with 95\% bootstrap CIs over subjects or records; a dash:
+no AF in the dataset.}
+\label{tab:ratelimit}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+& Non-AF & \multicolumn{2}{c}{Limit 120\,bpm} & \multicolumn{2}{c}{Limit 140\,bpm} & \multicolumn{2}{c}{Limit 150\,bpm} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Dataset & alarm rate & Removed & Lost AF & Removed & Lost AF & Removed & Lost AF \\
+\midrule
+\tabelRateLimit
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$EDB: AF in one subject only; between-subject uncertainty cannot be estimated.
+\end{sidewaystable}
+
+\end{document}

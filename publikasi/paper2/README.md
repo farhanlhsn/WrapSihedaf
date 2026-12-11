@@ -289,3 +289,9 @@ Pemilik repo memilih koleksi *Toward Trustworthy and Generalizable AI in Healthc
 (Springer, hybrid; tenggat 29 Nov 2026). Naskah, pengemas, cover letter, dan langkah submit ada di [hiss/README.md](hiss/README.md).
 Isi ilmiahnya sama dengan versi PMEA; formatnya mengikuti aturan HISS. Versi PMEA (`jurnal/`) disimpan sebagai cadangan; keduanya
 tidak boleh dikirim bersamaan.
+
+## Versi BSPC (10 Desember 2026)
+
+HISS menolak naskah tanpa review (desk reject, 10 Des 2026). Naskah dialihkan ke *Biomedical Signal Processing and Control*
+(Elsevier, jalur langganan tanpa biaya). Versi ini memasukkan analisis revisi R1–R5 dan memperlunak klaim episode S1 ≥ R. Naskah,
+pembuat angka revisi, pengemas, highlights, cover letter, dan langkah submit ada di [bspc/README.md](bspc/README.md).
