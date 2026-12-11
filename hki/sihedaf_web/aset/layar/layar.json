@@ -1,0 +1,485 @@
+{
+ "01_beranda": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     1313.4,
+     16.0,
+     86.6,
+     44
+    ],
+    "posisi": "bawah"
+   },
+   {
+    "kotak": [
+     1244.0,
+     26.8,
+     45.3,
+     22.5
+    ],
+    "posisi": "bawah"
+   }
+  ],
+  "potong": null,
+  "tinggi": 900
+ },
+ "02_daftar": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   738.8,
+   189.3,
+   596.0,
+   606.1
+  ],
+  "tinggi": 900
+ },
+ "03_masuk": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     1205.5,
+     547.3,
+     111.3,
+     19
+    ],
+    "posisi": "kanan"
+   }
+  ],
+  "potong": [
+   738.8,
+   225.2,
+   596.0,
+   445.6
+  ],
+  "tinggi": 900
+ },
+ "04_hubungkan_perangkat": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   738.8,
+   314.4,
+   596.0,
+   387.9
+  ],
+  "tinggi": 900
+ },
+ "05_dashboard_awal": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     0.0,
+     72.0,
+     239,
+     248
+    ],
+    "posisi": "kanan"
+   },
+   {
+    "kotak": [
+     280.0,
+     238.1,
+     640,
+     242.8
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     492.0,
+     625.3,
+     175.0,
+     44
+    ],
+    "posisi": "kanan"
+   },
+   {
+    "kotak": [
+     1177.0,
+     105.0,
+     82.4,
+     30
+    ],
+    "posisi": "kanan"
+   },
+   {
+    "kotak": [
+     1239.0,
+     13.5,
+     173.0,
+     44
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": null,
+  "tinggi": 900
+ },
+ "06_dashboard_merekam": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     414.5,
+     586.8,
+     83.5,
+     22.5
+    ],
+    "posisi": "kanan"
+   },
+   {
+    "kotak": [
+     492.0,
+     651.8,
+     200.3,
+     44
+    ],
+    "posisi": "kanan"
+   }
+  ],
+  "potong": [
+   262.0,
+   502.8,
+   816,
+   554.8
+  ],
+  "tinggi": 900
+ },
+ "07_hasil_normal_dashboard": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": null,
+  "tinggi": 900
+ },
+ "07_hasil_normal_modal": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     372.0,
+     136.8,
+     696,
+     27.6
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     392.0,
+     566.2,
+     320,
+     22.5
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": [
+   322.0,
+   86.8,
+   796,
+   726.5
+  ],
+  "tinggi": 900
+ },
+ "08_hasil_af_dashboard": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     280.0,
+     148.0,
+     780,
+     62.1
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     1177.0,
+     105.0,
+     82.4,
+     30
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": null,
+  "tinggi": 900
+ },
+ "08_hasil_af_modal": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     372.0,
+     136.8,
+     696,
+     27.6
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     392.0,
+     566.2,
+     320,
+     22.5
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     372.0,
+     655.2,
+     342,
+     48
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": [
+   322.0,
+   86.8,
+   796,
+   726.5
+  ],
+  "tinggi": 900
+ },
+ "09_hasil_tidak_terbaca_dashboard": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": null,
+  "tinggi": 900
+ },
+ "09_hasil_tidak_terbaca_modal": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   322.0,
+   105.0,
+   796,
+   690.1
+  ],
+  "tinggi": 900
+ },
+ "09b_hasil_cepat_teratur_dashboard": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": null,
+  "tinggi": 900
+ },
+ "09b_hasil_cepat_teratur_modal": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     372.0,
+     78.9,
+     696,
+     27.6
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     372.0,
+     236.5,
+     696,
+     95.8
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": [
+   322.0,
+   28.9,
+   796,
+   842.2
+  ],
+  "tinggi": 900
+ },
+ "10_riwayat": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     1010.3,
+     156.8,
+     207.2,
+     48
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     1229.5,
+     158.8,
+     170.5,
+     44
+    ],
+    "posisi": "bawah"
+   },
+   {
+    "kotak": [
+     280.0,
+     244.8,
+     1120,
+     25.5
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     305.0,
+     753.5,
+     125.1,
+     45.5
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": null,
+  "tinggi": 900
+ },
+ "10b_riwayat_kalender": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   867.5,
+   206.8,
+   360.0,
+   384.5
+  ],
+  "tinggi": 900
+ },
+ "11_detail_riwayat": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   322.0,
+   111.0,
+   796,
+   678.1
+  ],
+  "tinggi": 900
+ },
+ "12_laporan_dokter": {
+  "lebar": 900,
+  "penanda": [],
+  "potong": null,
+  "tinggi": 869.5
+ },
+ "13_profil": {
+  "lebar": 1440,
+  "penanda": [
+   {
+    "kotak": [
+     883.7,
+     426.9,
+     127.3,
+     44
+    ],
+    "posisi": "kanan"
+   },
+   {
+    "kotak": [
+     281.0,
+     761.9,
+     758,
+     216
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     280.0,
+     1289.4,
+     760,
+     64
+    ],
+    "posisi": "kiri"
+   },
+   {
+    "kotak": [
+     280.0,
+     1365.4,
+     760,
+     64
+    ],
+    "posisi": "kiri"
+   }
+  ],
+  "potong": null,
+  "tinggi": 1500
+ },
+ "13b_ukuran_teks": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   278.0,
+   833.7,
+   774,
+   259.0
+  ],
+  "tinggi": 1500
+ },
+ "14_ubah_sandi": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   462.0,
+   125.7,
+   516,
+   648.7
+  ],
+  "tinggi": 900
+ },
+ "15_lupa_sandi": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   738.8,
+   270.5,
+   596.0,
+   355.0
+  ],
+  "tinggi": 900
+ },
+ "15b_buat_sandi_baru": {
+  "lebar": 1440,
+  "penanda": [],
+  "potong": [
+   738.8,
+   243.5,
+   596.0,
+   459.5
+  ],
+  "tinggi": 900
+ },
+ "16_ponsel_dashboard": {
+  "lebar": 390,
+  "penanda": [
+   {
+    "kotak": [
+     16.0,
+     15.5,
+     40,
+     40
+    ],
+    "posisi": "bawah"
+   }
+  ],
+  "potong": null,
+  "tinggi": 844
+ },
+ "17_ponsel_menu": {
+  "lebar": 390,
+  "penanda": [],
+  "potong": null,
+  "tinggi": 844
+ }
+}
