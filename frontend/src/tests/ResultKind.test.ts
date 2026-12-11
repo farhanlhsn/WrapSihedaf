@@ -3,6 +3,8 @@ import test from "node:test";
 
 import {
   classifyResult,
+  FAST_REGULAR_NOTE,
+  hasFastRegularWarning,
   isAlertKind,
   RESULT_COPY,
   type ResultKind,
@@ -65,6 +67,31 @@ test("class 0 without confidence and under 150 samples is short: the AI never sa
   assert.equal(kind({ resultClass: 2, ppgResult: samples(0) }), "flutter");
 });
 
+test("an analysable recording whose pulse the AI could not read is unreadable, not unavailable", () => {
+  const zero = { status: "COMPLETED", resultClass: 0, resultLabel: "Sinyal Tidak Terbaca", confidenceLevel: 0 };
+  assert.equal(kind({ ...zero, ppgResult: samples(9000), analysis: { status: "tidak_terbaca" } }), "unreadable");
+  // The AI call failing is still unavailable, and so is a row without analysis.
+  assert.equal(kind({ ...zero, ppgResult: samples(9000), analysis: { status: "ai_error" } }), "unavailable");
+  assert.equal(kind({ ...zero, ppgResult: samples(9000), analysis: null }), "unavailable");
+  assert.equal(kind({ ...zero, ppgResult: samples(9000) }), "unavailable");
+  // Too few samples stays short whatever the analysis says; real results ignore it.
+  assert.equal(kind({ ...zero, ppgResult: samples(149), analysis: { status: "tidak_terbaca" } }), "short");
+  assert.equal(kind({ resultClass: 0, confidenceLevel: 0.9, analysis: { status: "tidak_terbaca" } }), "normal");
+  assert.equal(kind({ resultClass: 1, confidenceLevel: 0.9, analysis: { status: "tidak_terbaca" } }), "af");
+});
+
+test("the fast-regular warning comes only from the AI's takikardia_teratur flag", () => {
+  assert.equal(hasFastRegularWarning({ analysis: { status: "ok", warnings: ["takikardia_teratur"] } }), true);
+  assert.equal(hasFastRegularWarning({ analysis: { status: "ok", warnings: [] } }), false);
+  assert.equal(hasFastRegularWarning({ analysis: { status: "ok", warnings: null } }), false);
+  assert.equal(hasFastRegularWarning({ analysis: null }), false);
+  assert.equal(hasFastRegularWarning({}), false);
+  assert.equal(hasFastRegularWarning(null), false);
+  assert.equal(hasFastRegularWarning(undefined), false);
+  assert.match(FAST_REGULAR_NOTE, /cepat dan teratur/);
+  assert.match(FAST_REGULAR_NOTE, /istirahat/);
+});
+
 test("without resultClass the label decides", () => {
   const full = samples(150);
   assert.equal(kind({ resultLabel: "Normal (N)", confidenceLevel: 0.9 }), "normal");
@@ -87,7 +114,9 @@ test("without resultClass the label decides", () => {
 });
 
 test("only af and flutter are alert kinds", () => {
-  const alerts = (["normal", "af", "flutter", "short", "unavailable", "pending"] as const).filter(isAlertKind);
+  const alerts = (["normal", "af", "flutter", "short", "unreadable", "unavailable", "pending"] as const).filter(
+    isAlertKind,
+  );
   assert.deepEqual(alerts, ["af", "flutter"]);
 });
 
@@ -114,6 +143,12 @@ test("copy table holds the exact Indonesian strings", () => {
     title: "Rekaman terlalu singkat",
     sentence:
       "Rekaman ini kurang dari 3 detik sehingga belum bisa dianalisis. Coba rekam lagi dan biarkan berjalan lebih lama.",
+  });
+  assert.deepEqual(RESULT_COPY.unreadable, {
+    label: "Sinyal tidak terbaca",
+    title: "Sinyal tidak terbaca",
+    sentence:
+      "Detak jantung tidak terbaca jelas pada rekaman ini. Pastikan wristband terpasang pas dan tangan tetap diam selama merekam, lalu coba lagi.",
   });
   assert.deepEqual(RESULT_COPY.unavailable, {
     label: "Hasil AI tidak tersedia",

@@ -2,7 +2,7 @@ const MINUTES_PER_DAY = 24 * 60;
 
 /** Shown under the summary cards: the server's counts are coarser than the list. */
 export const SUMMARY_COMPUTED_NOTE =
-  "Angka ringkasan dihitung server: Ritme Normal juga mencakup rekaman yang terlalu singkat atau tanpa hasil AI, dan Terdeteksi AF belum mencakup AFL. Hasil tiap rekaman ada di daftar di bawah.";
+  "Angka ringkasan dihitung server: Total juga mencakup rekaman yang terlalu singkat, sinyalnya tidak terbaca, atau tanpa hasil AI, jadi Ritme Normal dan Terdeteksi AF/AFL bisa lebih kecil dari Total. Hasil tiap rekaman ada di daftar di bawah.";
 
 function clock(minuteOfDay: number): string {
   const wrapped = ((minuteOfDay % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;

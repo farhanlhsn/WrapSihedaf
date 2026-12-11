@@ -162,7 +162,7 @@ export function measurementRoutes(pool) {
         `SELECT count(*) AS total,
                 count(*) FILTER (WHERE result_class = 1) AS afib,
                 count(*) FILTER (WHERE result_class = 2) AS afl,
-                count(*) FILTER (WHERE result_class = 0) AS normal
+                count(*) FILTER (WHERE result_class = 0 AND confidence_level > 0) AS normal
            FROM measurements WHERE user_id = $1 AND status = 'COMPLETED'`,
         [req.user.id],
       ),

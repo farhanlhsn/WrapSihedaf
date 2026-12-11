@@ -17,7 +17,9 @@ import {
   formatConfidence,
   formatWib,
 } from "@/components/dashboard/DashboardFormat";
+import { FastRegularNote } from "@/components/dashboard/FastRegularNote";
 import {
+  hasFastRegularWarning,
   isAlertKind,
   RESULT_COPY,
 } from "@/components/dashboard/ResultKind";
@@ -75,7 +77,8 @@ export function DashboardOverview() {
 
   const isAnalysing = phase === "analysing";
   const isAlert = isAlertKind(result);
-  const isNeutral = result === "pending" || result === "short" || result === "unavailable";
+  const isNeutral =
+    result === "pending" || result === "short" || result === "unreadable" || result === "unavailable";
   const copy = RESULT_COPY[result];
 
   const confidence = formatConfidence(latestData?.confidenceLevel);
@@ -112,7 +115,7 @@ export function DashboardOverview() {
             <span className="font-bold">Monitoring sedang berjalan.</span>
           ) : result === "pending" ? (
             <span className="font-bold">Belum ada hasil analisis.</span>
-          ) : result === "short" || result === "unavailable" ? (
+          ) : result === "short" || result === "unreadable" || result === "unavailable" ? (
             <span className="font-bold">Rekaman terakhir belum bisa dianalisis.</span>
           ) : (
             <>
@@ -200,6 +203,9 @@ export function DashboardOverview() {
               merasakan keluhan seperti jantung berdebar atau pusing.
             </p>
           </div>
+        ) : null}
+        {isAlert && hasFastRegularWarning(latestData) ? (
+          <FastRegularNote className="mt-3 max-w-[760px]" />
         ) : null}
 
         <DeviceOfflineCard

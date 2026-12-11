@@ -137,7 +137,7 @@ export function HistoryView() {
 
         <figure className="mt-6">
           <div
-            aria-label={`${normalShare}% ritme normal, ${afShare}% terdeteksi AF`}
+            aria-label={`${normalShare}% ritme normal, ${afShare}% terdeteksi AF atau AFL`}
             className="flex h-4 overflow-hidden rounded-full bg-primary-900/10"
             role="img"
           >
@@ -167,7 +167,7 @@ export function HistoryView() {
                 aria-hidden="true"
                 className="size-3 rounded-full bg-af-500"
               />
-              Terdeteksi AF {afShare}%
+              Terdeteksi AF/AFL {afShare}%
             </span>
           </figcaption>
         </figure>

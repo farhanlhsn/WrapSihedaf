@@ -6,8 +6,10 @@ import {
   formatConfidence,
   formatWib,
 } from "@/components/dashboard/DashboardFormat";
+import { FastRegularNote } from "@/components/dashboard/FastRegularNote";
 import {
   classifyResult,
+  hasFastRegularWarning,
   isAlertKind,
   RESULT_COPY,
   type ResultKind,
@@ -36,6 +38,7 @@ const TRACE_PHRASE: Record<ResultKind, string> = {
   af: "terdeteksi AF",
   flutter: "terdeteksi AFL",
   short: "belum ada hasil",
+  unreadable: "sinyal tidak terbaca",
   unavailable: "belum ada hasil",
   pending: "belum ada hasil",
 };
@@ -116,6 +119,8 @@ export function HistoryDetailModal({ item, onClose }: HistoryDetailModalProps) {
               </div>
             ))}
           </dl>
+
+          {isAlert && hasFastRegularWarning(item) ? <FastRegularNote /> : null}
 
           <p className="text-[1rem] leading-[1.55] text-primary-900/80">
             {copy.sentence}

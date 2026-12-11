@@ -45,5 +45,6 @@ test("a window that ends at midnight wraps to 23.59", () => {
 
 test("the summary note says what the server counts", () => {
   assert.ok(SUMMARY_COMPUTED_NOTE.startsWith("Angka ringkasan dihitung server:"));
-  assert.ok(SUMMARY_COMPUTED_NOTE.includes("Terdeteksi AF belum mencakup AFL"));
+  assert.ok(SUMMARY_COMPUTED_NOTE.includes("Total juga mencakup rekaman yang terlalu singkat"));
+  assert.ok(SUMMARY_COMPUTED_NOTE.includes("Terdeteksi AF/AFL"));
 });

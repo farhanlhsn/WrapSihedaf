@@ -27,7 +27,7 @@ import {
   type MeasurementDevice,
 } from "@/components/dashboard/hooks/UseMyDevice";
 import { firstRunSteps } from "@/components/dashboard/FirstRun";
-import { classifyResult } from "@/components/dashboard/ResultKind";
+import { classifyResult, type MeasurementAnalysis } from "@/components/dashboard/ResultKind";
 import {
   requestSignal,
   restartAction,
@@ -52,6 +52,7 @@ export type MeasurementData = {
   ppgResult?: {
     rawPpgData?: number[];
   };
+  analysis?: MeasurementAnalysis | null;
 };
 
 export function useDashboardOverview() {

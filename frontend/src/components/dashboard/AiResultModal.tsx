@@ -15,8 +15,10 @@ import {
   type RestartAction,
   type ResultModalView,
 } from "@/components/dashboard/MonitoringSession";
+import { FastRegularNote } from "@/components/dashboard/FastRegularNote";
 import {
   classifyResult,
+  hasFastRegularWarning,
   isAlertKind,
   RESULT_COPY,
 } from "@/components/dashboard/ResultKind";
@@ -242,6 +244,7 @@ function ResultBody({
           {RESULT_COPY[kind].sentence}
         </p>
       </div>
+      {isAlert && hasFastRegularWarning(data) ? <FastRegularNote /> : null}
 
       <PpgTrace
         className="h-36 w-full rounded-[18px] bg-paper"

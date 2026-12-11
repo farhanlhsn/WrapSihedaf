@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/FetchError";
 import { useOnlineStatus } from "@/components/ui/hooks/UseOnlineStatus";
 import type { DateRange } from "@daypicker/react";
+import type { MeasurementAnalysis } from "@/components/dashboard/ResultKind";
 import {
   apiFetch,
   SessionExpiredError,
@@ -26,6 +27,7 @@ export type HistoryItem = {
   device?: { deviceNumber?: string } | null;
   ppgData?: number[];
   ppgResult?: { rawPpgData?: number[] };
+  analysis?: MeasurementAnalysis | null;
 };
 
 export function useHistoryView() {
@@ -86,8 +88,10 @@ export function useHistoryView() {
               value: json.data.summary?.totalData || 0,
             },
             {
-              label: "Terdeteksi AF",
-              value: json.data.summary?.totalAfib || 0,
+              label: "Terdeteksi AF/AFL",
+              value:
+                (json.data.summary?.totalAfib || 0) +
+                (json.data.summary?.totalAfl || 0),
             },
             {
               label: "Ritme Normal",

@@ -83,7 +83,7 @@ export async function collectReport(
     if (kind === "af") summary.af += 1;
     else if (kind === "flutter") summary.flutter += 1;
     else if (kind === "normal") summary.normal += 1;
-    else if (kind === "short" || kind === "unavailable") summary.other += 1;
+    else if (kind === "short" || kind === "unreadable" || kind === "unavailable") summary.other += 1;
     else continue;
     summary.total += 1;
   }

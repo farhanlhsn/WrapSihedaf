@@ -136,14 +136,15 @@ Hasil disimpan measurement-service; arti untuk frontend:
 | AI: Normal | `0` / `Normal` / p | Irama normal |
 | AI: AFIB / AFL | `1` / `AFIB (Atrial Fibrillation)`, `2` / `AFL (Atrial Flutter)` / p | Terdeteksi AF / AFL + notifikasi `AF_DETECTED` |
 | < 150 sampel (3 dtk) | `0` / `Not Enough Data` / 0 | Rekaman terlalu singkat |
-| Sinyal tidak terbaca | `0` / `Sinyal Tidak Terbaca` / 0 | Hasil AI tidak tersedia |
+| Sinyal tidak terbaca | `0` / `Sinyal Tidak Terbaca` / 0 | Sinyal tidak terbaca + saran memasang wristband (dibaca dari `analysis.status`) |
 | ai-service gagal | `0` / `AI Tidak Tersedia` / 0 | Hasil AI tidak tersedia |
 
 Rollback model: `AI_MODEL_NAME=sihedaf_v2`. Memperbarui paket: `./scripts/sync-model.sh`.
 
 > **Batasan model (dari laporan WrapSihedaf):** dilatih pada EKG AFDB (23 pasien) yang disimulasikan ke 50 Hz,
 > belum pada rekaman perangkat SiHEDAF berlabel dokter. Ritme cepat yang teratur (sinus takikardia, mulai ±115 bpm)
-> cenderung dilaporkan AFIB/AFL; ai-service menandainya `takikardia_teratur` tanpa mengubah kelas (aturan produk
+> cenderung dilaporkan AFIB/AFL; ai-service menandainya `takikardia_teratur` tanpa mengubah kelas, dan frontend
+> menampilkan catatan "irama cepat dan teratur" di samping hasil AF/AFL (aturan produk
 > menunggu keputusan pemilik produk). Deteksi AFL lemah (recall ±0,59). Pada PPG, IBI adalah interval denyut nadi,
 > bukan RR EKG; jalur PPG divalidasi dengan sinyal sintetis, belum dengan rekaman wristband asli. Hasil bukan diagnosis.
 

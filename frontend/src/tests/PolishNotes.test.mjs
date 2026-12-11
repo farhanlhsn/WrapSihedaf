@@ -38,7 +38,7 @@ test("Riwayat explains the UTC date filter and the server summary", async () => 
   assert.match(view, /\{SUMMARY_COMPUTED_NOTE\}/);
   assert.ok(
     notes.includes(
-      "Angka ringkasan dihitung server: Ritme Normal juga mencakup rekaman yang terlalu singkat atau tanpa hasil AI, dan Terdeteksi AF belum mencakup AFL. Hasil tiap rekaman ada di daftar di bawah.",
+      "Angka ringkasan dihitung server: Total juga mencakup rekaman yang terlalu singkat, sinyalnya tidak terbaca, atau tanpa hasil AI, jadi Ritme Normal dan Terdeteksi AF/AFL bisa lebih kecil dari Total. Hasil tiap rekaman ada di daftar di bawah.",
     ),
   );
   assert.ok(view.includes("Ringkasan mencakup seluruh riwayat, bukan hanya rentang tanggal yang dipilih."));
