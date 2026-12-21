@@ -1,0 +1,607 @@
+{
+  "version": "16.10",
+  "nama_sistem": "S1 = D-1 (ECGFounder zero-shot, d1 > −1) + episode AF ≥ 30 s",
+  "status": "kandidat untuk uji perangkat; BUKAN paket produksi aktif (aktif: v3.1_kalibrasi_produksi)",
+  "labels_map": {
+    "0": "Normal (tidak ada episode AF)",
+    "1": "AF (AFIB atau AFL)"
+  },
+  "model": {
+    "nama": "ECGFounder 1-lead (Net1D), beku, zero-shot",
+    "pemilik": "PKUDigitalHealth",
+    "lisensi": "MIT",
+    "pustaka": "arXiv:2410.04133; NEJM AI 2025",
+    "weights_file": "1_lead_ECGFounder.pth",
+    "weights_url": "https://huggingface.co/PKUDigitalHealth/ECGFounder/resolve/main/1_lead_ECGFounder.pth",
+    "weights_sha256": "f863a38897fb49a27fec7e44008ea3c7bdbd29c77fa4a02ecbb8c56df4f37603",
+    "kode_file": "net1d.py",
+    "kode_url": "https://raw.githubusercontent.com/PKUDigitalHealth/ECGFounder/master/net1d.py",
+    "kode_sha256": "832bf90e05e20e62db6f9c7007acf7f0b1f739938ab80fa9b2c1ad438e8da7f7",
+    "lisensi_file": "LICENSE_ECGFounder",
+    "lisensi_url": "https://raw.githubusercontent.com/PKUDigitalHealth/ECGFounder/master/LICENSE",
+    "lisensi_sha256": "b872b97f0675d67a350880e22e21ffd9fb76dfcb8989f89d950bd3f49eca959e",
+    "tasks_url": "https://raw.githubusercontent.com/PKUDigitalHealth/ECGFounder/master/tasks.txt",
+    "tasks_sha256": "7c087a0d383c7ea9ae9b818ad00a551b029334edfa5f1fbb5036bfbaa0df0c39",
+    "config": {
+      "in_channels": 1,
+      "base_filters": 64,
+      "ratio": 1,
+      "filter_list": [
+        64,
+        160,
+        160,
+        400,
+        400,
+        1024,
+        1024
+      ],
+      "m_blocks_list": [
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4
+      ],
+      "kernel_size": 16,
+      "stride": 2,
+      "groups_width": 16,
+      "verbose": false,
+      "use_bn": false,
+      "use_do": false,
+      "n_classes": 150,
+      "return_features": true
+    },
+    "label_index": {
+      "NSR": 1,
+      "SR": 3,
+      "ST": 6,
+      "AF": 5,
+      "AFL": 32
+    },
+    "label_nama": {
+      "NSR": "NORMAL SINUS RHYTHM",
+      "SR": "SINUS RHYTHM",
+      "ST": "SINUS TACHYCARDIA",
+      "AF": "ATRIAL FIBRILLATION",
+      "AFL": "ATRIAL FLUTTER"
+    }
+  },
+  "preprocessing": {
+    "hrv_core": {
+      "fs_device": 50,
+      "window_sec": 10.0,
+      "max_beats": 30,
+      "ibi_min_ms": 300.0,
+      "ibi_max_ms": 2000.0,
+      "max_outliers": 1,
+      "min_ibi": 4,
+      "ibi_unit": "ms",
+      "sequence_features": [
+        "ibi_ms",
+        "delta_ibi_ms"
+      ]
+    },
+    "fs_model": 500,
+    "n_model": 5000,
+    "notch_hz": 50,
+    "notch_q": 30,
+    "bandpass_hz": [
+      0.67,
+      40
+    ],
+    "bandpass_orde": 4,
+    "median_baseline_sec": 0.4,
+    "zscore_eps": 1e-08
+  },
+  "keputusan": {
+    "skor": "d1 = log((pAF + pAFL) / pN); pN, pAF, pAFL = softmax atas [maks(NSR, SR, ST), AF, AFL]",
+    "ambang_d1": -1.0,
+    "langkah_sec": 5.0,
+    "toleransi_langkah_sec": 0.5,
+    "episode_min_sec": 30.0,
+    "aturan": "alarm bila run window AF berturut-turut (lolos cek kualitas) membentang ≥ episode_min_sec",
+    "asal": {
+      "ambang": "v16.2 (dikunci sebelum CPSC 2021 dibaca)",
+      "aturan": "v16.5; terkonfirmasi v16.6 dan v16.7"
+    }
+  },
+  "uji_cepat": {
+    "keterangan": "EKG buatan deterministik (predictor_af.sinyal_uji), 6 window 10 s; d1 dihitung di CPU float32. Hanya memeriksa reproduksi angka, bukan akurasi.",
+    "durasi_sec": 60.0,
+    "d1": {
+      "teratur_75": [
+        -7.3056,
+        -7.5152,
+        -7.3,
+        -7.5152,
+        -7.3,
+        -7.5152
+      ],
+      "tidak_teratur": [
+        1.0178,
+        1.8627,
+        0.7435,
+        1.0476,
+        0.833,
+        0.3076
+      ]
+    },
+    "toleransi_cpu": 0.02,
+    "toleransi_cuda_bf16": 0.6
+  },
+  "paritas": {
+    "kode": {
+      "08378": {
+        "n": 606,
+        "praproses_identik": true,
+        "logit_selisih_maks": 0.0,
+        "d1_selisih_maks": 0.0,
+        "indeks_label_sama": true
+      },
+      "04936": {
+        "n": 973,
+        "praproses_identik": true,
+        "logit_selisih_maks": 0.0,
+        "d1_selisih_maks": 0.0,
+        "indeks_label_sama": true
+      }
+    },
+    "cache_v13": {
+      "08378": {
+        "n": 606,
+        "keputusan_sama": 0.995049504950495,
+        "n_beda": 3,
+        "selisih_maks": 0.5034829636621909,
+        "selisih_median": 0.03226769246299188,
+        "jarak_ambang_yang_beda": [
+          0.008,
+          0.013,
+          0.243
+        ]
+      },
+      "04936": {
+        "n": 973,
+        "keputusan_sama": 0.9958890030832477,
+        "n_beda": 4,
+        "selisih_maks": 0.16944314754044087,
+        "selisih_median": 0.026510440002353475,
+        "jarak_ambang_yang_beda": [
+          0.048,
+          0.018,
+          0.023,
+          0.015
+        ]
+      }
+    },
+    "aturan_episode": {
+      "n_urutan": 300,
+      "tidak_sama": 0
+    }
+  },
+  "latensi_ms_per_window": {
+    "device": "cpu",
+    "thread": 4,
+    "batch_1": 31.6,
+    "batch_64": 15.3
+  },
+  "evaluasi": {
+    "catatan": "Disalin oleh paket.evaluasi_dari_cache dari cache/v16.x/ringkasan.json; lihat README versi itu untuk protokol. Nilai [titik, bawah, atas] = CI 95% bootstrap subjek.",
+    "window_cpsc2021_v16.2": {
+      "protokol": "D-1 per window vs paket v3.1, CPSC 2021, ambang dikunci sebelum sinyal dibaca",
+      "n": {
+        "window": 124959,
+        "af": 111464,
+        "normal": 13495,
+        "subjek": 54,
+        "rekaman": 700
+      },
+      "analisis_dikunci": {
+        "D-1": {
+          "Macro-F1": [
+            0.9084137964854737,
+            0.8060470290312403,
+            0.9539748772142063
+          ],
+          "Se": [
+            0.954936122873753,
+            0.9351620191786898,
+            0.9708129028650521
+          ],
+          "Sp": [
+            0.9941459799925898,
+            0.9839843000836459,
+            0.9988118579535614
+          ]
+        },
+        "v3.1 paket": {
+          "Macro-F1": [
+            0.8833294357024528,
+            0.7753273307030777,
+            0.9298899919580816
+          ],
+          "Se": [
+            0.9514910643795306,
+            0.9336002302644881,
+            0.9671126695644963
+          ],
+          "Sp": [
+            0.92597258243794,
+            0.8751008363808055,
+            0.9641774261219779
+          ]
+        }
+      },
+      "label_resmi": {
+        "D-1": {
+          "Macro-F1": [
+            0.9526846338334194,
+            0.9238173127846147,
+            0.9730044138546279
+          ],
+          "Se": [
+            0.954936122873753,
+            0.9351372693015638,
+            0.9704771032439269
+          ],
+          "Sp": [
+            0.957804462952927,
+            0.9211992238737519,
+            0.9848752376330379
+          ]
+        },
+        "v3.1 paket": {
+          "Macro-F1": [
+            0.8807649534517379,
+            0.8336603832618783,
+            0.9137905595971247
+          ],
+          "Se": [
+            0.9514910643795306,
+            0.9330831704145006,
+            0.9660021104027587
+          ],
+          "Sp": [
+            0.8527577322038088,
+            0.8008485451071428,
+            0.8961007502487108
+          ]
+        }
+      }
+    },
+    "episode_30s_v16.5": {
+      "protokol": "aturan ≥ 30 s di atas keputusan per window; S1 = D-1, R = v3.1",
+      "AFDB": {
+        "S1": {
+          "palsu_per_jam": 0.11712395618696453,
+          "se_episode_30": 0.9273301737756714,
+          "n_ref_30": 633.0,
+          "se_durasi": 0.908376932434188,
+          "ppv_durasi": 0.9957278788271086,
+          "jam": 230.525
+        },
+        "R": {
+          "palsu_per_jam": 1.5920182192820733,
+          "se_episode_30": 0.946603475513428,
+          "n_ref_30": 633.0,
+          "se_durasi": 0.910524015920069,
+          "ppv_durasi": 0.9388384671996729,
+          "jam": 230.525
+        }
+      },
+      "LTAFDB": {
+        "S1": {
+          "palsu_per_jam": 0.46176772027338847,
+          "se_episode_30": 0.9411088106740281,
+          "n_ref_30": 4347.0,
+          "se_durasi": 0.9553686735133141,
+          "ppv_durasi": 0.9865515703545692,
+          "jam": 1767.1222222222227
+        },
+        "R": {
+          "palsu_per_jam": 0.9416439785967138,
+          "se_episode_30": 0.9220151828847482,
+          "n_ref_30": 4347.0,
+          "se_durasi": 0.9254225111952189,
+          "ppv_durasi": 0.9750194746196743,
+          "jam": 1767.1222222222227
+        }
+      },
+      "MIT-BIH": {
+        "S1": {
+          "palsu_per_jam": 0.20350480497456186,
+          "se_episode_30": 0.9772727272727273,
+          "n_ref_30": 44.0,
+          "se_durasi": 0.9282115869017632,
+          "ppv_durasi": 0.9820119920053297,
+          "jam": 19.65555555555556
+        },
+        "R": {
+          "palsu_per_jam": 3.713962690785754,
+          "se_episode_30": 0.8863636363636364,
+          "n_ref_30": 44.0,
+          "se_durasi": 0.8306045340050378,
+          "ppv_durasi": 0.6227573182247403,
+          "jam": 19.65555555555556
+        }
+      },
+      "CPSC 2021": {
+        "S1": {
+          "palsu_per_jam": 0.814373341453864,
+          "se_episode_30": 0.9113785557986871,
+          "n_ref_30": 1828.0,
+          "se_durasi": 0.9118772941793393,
+          "ppv_durasi": 0.9558609317026248,
+          "jam": 446.9694444444451
+        },
+        "R": {
+          "palsu_per_jam": 2.9800694802652385,
+          "se_episode_30": 0.8922319474835886,
+          "n_ref_30": 1828.0,
+          "se_durasi": 0.9128998426848453,
+          "ppv_durasi": 0.8741213094998995,
+          "jam": 446.9694444444451
+        }
+      },
+      "NSRDB": {
+        "S1": {
+          "palsu_per_jam": 1.2336059722193893,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 408.55833333333334
+        },
+        "R": {
+          "palsu_per_jam": 3.5686458482060903,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 408.55833333333334
+        }
+      },
+      "EDB": {
+        "S1": {
+          "palsu_per_jam": 0.17633396008785096,
+          "se_episode_30": 1.0,
+          "n_ref_30": 1.0,
+          "se_durasi": 1.0,
+          "ppv_durasi": 0.512396694214876,
+          "jam": 175.80277777777778
+        },
+        "R": {
+          "palsu_per_jam": 1.0238746069617153,
+          "se_episode_30": 1.0,
+          "n_ref_30": 1.0,
+          "se_durasi": 1.0,
+          "ppv_durasi": 0.06256306760847628,
+          "jam": 175.80277777777778
+        }
+      },
+      "Latihan fisik": {
+        "S1": {
+          "palsu_per_jam": 0.13306228053964136,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 30.061111111111135
+        },
+        "R": {
+          "palsu_per_jam": 8.815376085751241,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 30.061111111111135
+        }
+      }
+    },
+    "episode_data_baru_v16.6": {
+      "protokol": "S1 (analisis sekunder) di data yang tidak dipakai memilih aturan",
+      "SHDB-AF": {
+        "S1": {
+          "palsu_per_jam": 0.8664092859523034,
+          "se_episode_30": 0.9423543689320388,
+          "n_ref_30": 1648.0,
+          "se_durasi": 0.8754959358507879,
+          "ppv_durasi": 0.9086792588444226,
+          "jam": 2304.9152777777786
+        },
+        "R": {
+          "palsu_per_jam": 1.7983307412480207,
+          "se_episode_30": 0.8646844660194175,
+          "n_ref_30": 1648.0,
+          "se_durasi": 0.8776109669991661,
+          "ppv_durasi": 0.8505079541736692,
+          "jam": 2304.9152777777786
+        }
+      },
+      "afpdb": {
+        "S1": {
+          "palsu_per_jam": 0.8932750599182299,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 49.25694444444441
+        },
+        "R": {
+          "palsu_per_jam": 2.212885943888342,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 49.25694444444441
+        }
+      },
+      "incartdb": {
+        "S1": {
+          "palsu_per_jam": 0.772962226640159,
+          "se_episode_30": 1.0,
+          "n_ref_30": 4.0,
+          "se_durasi": 0.6738255033557047,
+          "ppv_durasi": 0.7080394922425952,
+          "jam": 34.93055555555556
+        },
+        "R": {
+          "palsu_per_jam": 5.983300198807156,
+          "se_episode_30": 1.0,
+          "n_ref_30": 4.0,
+          "se_durasi": 0.4214765100671141,
+          "ppv_durasi": 0.11158493248045487,
+          "jam": 34.93055555555556
+        }
+      },
+      "svdb": {
+        "S1": {
+          "palsu_per_jam": 2.071048468287072,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 38.627777777777744
+        },
+        "R": {
+          "palsu_per_jam": 6.368474039982747,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 38.627777777777744
+        }
+      }
+    },
+    "konfirmasi_wearable_v16.7": {
+      "protokol": "uji konfirmasi primer S1, Icentia11k 600 pasien (CC BY-NC-SA, hanya evaluasi)",
+      "pasien_AF": {
+        "S1": {
+          "palsu_per_jam": 0.028530831979439685,
+          "se_episode_30": 0.939874213836478,
+          "n_ref_30": 3975.0,
+          "se_durasi": 0.8561954561189352,
+          "ppv_durasi": 0.9995745948015484,
+          "jam": 245.34861111111113
+        },
+        "R": {
+          "palsu_per_jam": 0.3953558145722356,
+          "se_episode_30": 0.8986163522012579,
+          "n_ref_30": 3975.0,
+          "se_durasi": 0.8134895330406107,
+          "ppv_durasi": 0.9936575052854123,
+          "jam": 245.34861111111113
+        }
+      },
+      "pasien_tanpa_AF": {
+        "S1": {
+          "palsu_per_jam": 0.4955121880790239,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 288.5902777777778
+        },
+        "R": {
+          "palsu_per_jam": 2.3320258921481334,
+          "se_episode_30": null,
+          "n_ref_30": 0.0,
+          "se_durasi": null,
+          "ppv_durasi": 0.0,
+          "jam": 288.5902777777778
+        }
+      },
+      "ci_se_episode_30": [
+        0.9161325046503611,
+        0.9602714632901875
+      ],
+      "ci_palsu_per_jam": [
+        0.2092935514494717,
+        0.8643463844289884
+      ],
+      "terkonfirmasi": true,
+      "derau_nstdb_palsu_per_jam_S1": {
+        "bersih": 0.0,
+        "24": 0.0,
+        "18": 0.0,
+        "12": 1.005586592178771,
+        "06": 7.422680412371134,
+        "00": 7.624810892586988,
+        "_6": 5.454545454545454
+      }
+    },
+    "orang_sehat_nsrdb_v16.4": {
+      "alarm_window": {
+        "D-1": {
+          "alarm": 0.05640429423242975,
+          "ci": [
+            0.04296395553637721,
+            0.07151822415029299
+          ],
+          "n": 294162,
+          "unit": 18
+        },
+        "v3.1 paket": {
+          "alarm": 0.1500465729767951,
+          "ci": [
+            0.10896836728832436,
+            0.19955690184050723
+          ],
+          "n": 294162,
+          "unit": 18
+        }
+      }
+    },
+    "sinus_bradikardia_ltafdb_v16.9": {
+      "jam": 35.418055555555554,
+      "subjek": 25,
+      "laju": {
+        "nilai": 8.893768871808948,
+        "ci": [
+          2.321995921516002,
+          14.925640128846666
+        ],
+        "n_unit": 25,
+        "nilai_b": 0.47998117720873695,
+        "delta": 8.413787694600211,
+        "ci_delta": [
+          1.1386134266342205,
+          14.332939951471205
+        ],
+        "p_lebih": 0.9975,
+        "ci_b": [
+          0.0,
+          2.1531052194941633
+        ]
+      }
+    }
+  },
+  "batasan": [
+    "Hanya 2 kelas (Normal vs AF). AFIB dan AFL tidak dibedakan; untuk 3 kelas tetap paket v3.1.",
+    "AFL 2:1 yang cepat dan teratur (AFDB 08378) sebagian besar tidak terdeteksi: ECGFounder 1-lead 50 Hz menyebutnya sinus.",
+    "Sensitivitas per window 3–5 poin lebih rendah dari v3.1 di EKG non-Holter (CinC 2017, Icentia11k, Georgia).",
+    "Sinus bradikardia / detak < 50 bpm menaikkan alarm palsu (LTAFDB: 8,89 vs 0,48 per jam untuk v3.1; 90% dari 3 subjek).",
+    "Derau SNR ≤ 6 dB memicu 5–8 alarm palsu per jam; gerbang kualitas SQI (v16.8) gagal untuk derau otot.",
+    "Rekaman < 30 s atau tanpa 30 s sinyal terbaca berturut-turut tidak bisa diputuskan (status eksplisit, bukan 'Normal').",
+    "Belum pernah diuji pada rekaman perangkat SIHEDAF berlabel. Ambang −1 dan aturan 30 s berasal dari data publik.",
+    "Inferensi bfloat16 di GPU peka ukuran batch (d1 bergeser ±0,05, maksimum terukur 0,5); keputusan di dekat ambang bisa berbeda."
+  ],
+  "parent": {
+    "model_3_kelas_aktif": "v3.1_kalibrasi_produksi/model_export/sihedaf_v3_1.json",
+    "kode_riset": [
+      "v13_ecgfounder/ecgfounder.py",
+      "v16_hierarki_ecgfounder/hierarki.py",
+      "v16.1_dua_kelas/deteksi_af.py",
+      "v16.5_episode_30s/episode.py"
+    ]
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1"
+  },
+  "git_commit": "ec2829a3a1cc53feb0e1b226985d3013cf84bad5",
+  "created": "2026-12-21 07:19:39"
+}

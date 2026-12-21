@@ -1,0 +1,6 @@
+# Komponen pihak ketiga (ECGFounder, PKUDigitalHealth, MIT) TIDAK di-commit: diunduh `siapkan_paket.py` dengan checksum
+# dari sihedaf_af_d1.json. Bobot 370 MB melebihi batas berkas GitHub.
+1_lead_ECGFounder.pth
+net1d.py
+LICENSE_ECGFounder
+*.part

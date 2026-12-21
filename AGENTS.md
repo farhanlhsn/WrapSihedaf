@@ -126,6 +126,12 @@ output dengan bentuk, protokol, dan kualitas yang sama. Ringkasan proyek & cara 
   dari 3 subjek; detak lambat (< 50 bpm) juga menaikkan alarm S1 di dataset lain (pola U). Window yang dialarmkan teratur dan tanpa ektopik
   (anotasi .atr), jadi penyebabnya bentuk gelombang ECGFounder, bukan RR. Aturan detak tidak bisa (11–16% window AF < 60 bpm). Uji perangkat
   wajib memuat rekaman tidur/detak istirahat rendah.
+- **v16.10_paket_deteksi_af**: `v16.10_paket_deteksi_af/README.md` + `BACKEND.md` — versi minor tanpa training/evaluasi baru: S1
+  dikemas untuk backend. **Paket kandidat uji perangkat, bukan paket aktif** (aktif tetap v3.1). `predictor_af.AFPredictor` adalah berkas
+  mandiri (salinan praproses v13, skor v16, aturan v16.5; konstanta dibaca dari `model_export/sihedaf_af_d1.json`) dan dibuktikan identik
+  di `paket_af.ipynb` (selisih logit 0,0; vs cache GPU bf16 keputusan sama 99,56%, yang berbeda dekat ambang). Bobot dan `net1d.py`
+  ECGFounder tidak di-commit (370 MB, pihak ketiga MIT): `siapkan_paket.py` mengunduhnya dengan SHA256 dari metadata. Menjalankan
+  notebook menulis ulang metadata paket. Mengubah `predictor_af.py` → jalankan ulang notebook (assert paritas). Laporan PDF belum ada.
 - **v17_fusi_wearable**: `v17_fusi_wearable/README.md` + `RANCANGAN.md` (dikunci) — regresi logistik 3 parameter pada [d1, log-odds AF
   v3.1] dilatih di CinC 2017 (CC BY 3.0; Icentia CC BY-NC-SA hanya untuk evaluasi). Sensitivitas Icentia naik 0,843 → 0,921, tetapi alarm
   sinus takikardia asli 57% dan Holter lebih buruk dari D-1 → **tidak menggantikan D-1**. Titik kerja wearable vs aktivitas hanya bisa
@@ -160,6 +166,7 @@ output dengan bentuk, protokol, dan kualitas yang sama. Ringkasan proyek & cara 
 - **Paket produksi aktif: `v3.1_kalibrasi_produksi/model_export/`.** Paket v2 adalah titik rollback. Jangan mengubah
   paket mana pun tanpa persetujuan eksplisit pemilik repo. Menjalankan notebook v2 (termasuk `SIHEDAF_QUICK=1`)
   mengekspor ulang model v2; menjalankan notebook v3.1 menulis ulang paket v3.1.
+  Paket kandidat 2 kelas (S1) ada di `v16.10_paket_deteksi_af/model_export/`; aturan yang sama berlaku untuknya.
 - Arsitektur atau resep baru yang inputnya hanya interval RR **tidak** dicoba lagi (v3–v5 sudah menghabiskannya).
   Pengecualian tercatat: v11 (permintaan pembimbing, studi perbandingan antar model tim; protokol tetap sama).
   Bentuk gelombang EKG dari 23 pasien AFDB juga sudah dicoba (v6) dan overfit per pasien. Sinus takikardia sintetis (v7)
