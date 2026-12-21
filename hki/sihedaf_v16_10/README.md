@@ -45,7 +45,7 @@ lihat sebelum diserahkan. Terakhir dibuat 21 Desember 2026 di container Linux ta
 2. **Judul dan kode "EF".** Usulan; ganti di `IDENTITAS["judul"]` lalu rakit ulang. Baris kedua judul di cover dipotong pada kata
    " dari ".
 3. **Tanggal pertama kali diumumkan.** Diisi 21 Desember 2026 (paket v16.10 dibuat). Sesuaikan bila yang dimaksud tanggal lain.
-4. **Status paket.** v16.10 masih paket kandidat untuk uji perangkat dan laporan PDF versinya belum ada. Manual menulis apa adanya:
+4. **Status paket.** v16.10 masih paket kandidat untuk uji perangkat (laporan versinya sudah ada). Manual menulis apa adanya:
    belum diuji di rekaman perangkat.
 5. Dokumen MyBTP lain sama dengan SIHEDAF-MT: KTP pencipta, surat pernyataan, surat pengalihan hak.
 

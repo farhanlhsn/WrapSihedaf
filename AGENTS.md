@@ -131,7 +131,8 @@ output dengan bentuk, protokol, dan kualitas yang sama. Ringkasan proyek & cara 
   mandiri (salinan praproses v13, skor v16, aturan v16.5; konstanta dibaca dari `model_export/sihedaf_af_d1.json`) dan dibuktikan identik
   di `paket_af.ipynb` (selisih logit 0,0; vs cache GPU bf16 keputusan sama 99,56%, yang berbeda dekat ambang). Bobot dan `net1d.py`
   ECGFounder tidak di-commit (370 MB, pihak ketiga MIT): `siapkan_paket.py` mengunduhnya dengan SHA256 dari metadata. Menjalankan
-  notebook menulis ulang metadata paket. Mengubah `predictor_af.py` → jalankan ulang notebook (assert paritas). Laporan PDF belum ada.
+  notebook menulis ulang metadata paket. Mengubah `predictor_af.py` → jalankan ulang notebook (assert paritas).
+  **Selesai** (`laporan/laporan_v16_10_paket_deteksi_af.pdf`); v1 + aturan 30 s belum pernah dihitung.
 - **v17_fusi_wearable**: `v17_fusi_wearable/README.md` + `RANCANGAN.md` (dikunci) — regresi logistik 3 parameter pada [d1, log-odds AF
   v3.1] dilatih di CinC 2017 (CC BY 3.0; Icentia CC BY-NC-SA hanya untuk evaluasi). Sensitivitas Icentia naik 0,843 → 0,921, tetapi alarm
   sinus takikardia asli 57% dan Holter lebih buruk dari D-1 → **tidak menggantikan D-1**. Titik kerja wearable vs aktivitas hanya bisa

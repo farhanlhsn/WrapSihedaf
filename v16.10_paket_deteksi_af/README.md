@@ -1,7 +1,8 @@
 # v16.10 — paket deteksi AF 2 kelas untuk backend (S1 = D-1 + episode ≥ 30 s)
 
-> **Status: paket dibuat dan diuji paritas (21 Desember 2026); versi belum ditutup (laporan PDF belum ada).** Ini paket **kandidat
-> untuk uji perangkat**, bukan pengganti v3.1. Paket produksi aktif tetap `v3.1_kalibrasi_produksi/model_export/`.
+> **Status: selesai (21 Desember 2026).** Paket dibuat dan terbukti sama dengan kode riset. Ini paket **kandidat untuk uji
+> perangkat**, bukan pengganti v3.1. Paket produksi aktif tetap `v3.1_kalibrasi_produksi/model_export/`.
+> Laporan: [laporan/laporan_v16_10_paket_deteksi_af.pdf](laporan/laporan_v16_10_paket_deteksi_af.pdf).
 
 Versi minor: **tanpa training, tanpa ambang baru, tanpa evaluasi baru**. S1 sudah dievaluasi di v16.1–v16.9; folder ini hanya
 mengemasnya supaya bisa dipasang di backend dan membuktikan paketnya sama dengan kode yang dievaluasi.
@@ -22,6 +23,7 @@ mengemasnya supaya bisa dipasang di backend dan membuktikan paketnya sama dengan
 | `paket.py` | Logika notebook: metadata, uji paritas, uji cepat, demo, latensi |
 | `paket_af.ipynb` | Notebook utama; **menulis ulang** `model_export/sihedaf_af_d1.json` dan `../cache/v16.10/ringkasan.json` |
 | `BACKEND.md` | Panduan pemasangan, format keluaran, status, checklist, batasan, lisensi |
+| `laporan/build_report.py`, `laporan/laporan_v16_10_paket_deteksi_af.pdf` | Laporan dua tahap (7 halaman) |
 
 Bobot (370 MB), `net1d.py`, dan `LICENSE_ECGFounder` **tidak di-commit** (`model_export/.gitignore`): bobot melebihi batas berkas
 GitHub dan keduanya milik pihak ketiga.
@@ -89,10 +91,13 @@ python tools/unduh_berkas.py https://huggingface.co/PKUDigitalHealth/ECGFounder/
     --ke ecgfounder --sha256 f863a38897fb49a27fec7e44008ea3c7bdbd29c77fa4a02ecbb8c56df4f37603
 # kode resmi ke data/ecgfounder/kode/: net1d.py, tasks.txt, LICENSE (sama dengan v13)
 python tools/run_notebook.py v16.10_paket_deteksi_af/paket_af.ipynb      # menulis ulang model_export/sihedaf_af_d1.json
+python v16.10_paket_deteksi_af/laporan/build_report.py --extract         # ±1 menit: menghitung ulang d1 paket (assert)
+python v16.10_paket_deteksi_af/laporan/build_report.py
 ```
 
 Prasyarat notebook: `data/afdb/{08378,04936}.{dat,hea,atr}`, `cache/dataset_v2_detector.npz` (Release `v11-data`),
-`cache/v13/afdb_50hz/{08378,04936}.npz` dan `cache/v16.{2,4,5,6,7,9}/ringkasan.json` (Release `cache-v12-v17`). Pemakaian di server:
+`cache/v13/afdb_50hz/{08378,04936}.npz` dan `cache/v16.{2,4,5,6,7,9}/ringkasan.json` (Release `cache-v12-v17`); laporan juga
+membaca `cache/v16.1/ringkasan.json` (pembanding v1). Pemakaian di server:
 [BACKEND.md](BACKEND.md).
 
 ## Lingkungan hasil
@@ -106,6 +111,7 @@ Cache dan data diunduh dari GitHub Release dan mirror S3 PhysioNet (SHA256 cocok
 |---|---|
 | 1. Notebook ter-eksekusi penuh, sel Kesimpulan | ✔ |
 | 2. README versi | ✔ |
-| 3–5. Laporan PDF + `build_report.py` + cek visual | ✘ belum dibuat |
-| 4. Perbandingan dengan versi sebelumnya dan v1 | sebagian: vs v3.1 + 30 s di README (dari cache); vs v1 belum |
+| 3. Laporan PDF + `build_report.py` dua tahap | ✔ |
+| 4. Perbandingan dengan versi sebelumnya dan v1, uji stres takikardia | ✔ vs v3.1 (episode dan window); vs v1 hanya per window (v1 + aturan 30 s tidak pernah dihitung di v16.5–v16.7); butir 9 lewat sinus takikardia asli |
+| 5. Angka diverifikasi (`assert`) dan tiap halaman dilihat | ✔ |
 | 6. Baris di README root | ✔ |
